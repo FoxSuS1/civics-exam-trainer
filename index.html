@@ -1030,6 +1030,253 @@
       white-space: nowrap;
       border: 0;
     }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 30, 54, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 50px rgba(15, 30, 54, 0.22);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .modal-close {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-family: inherit;
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--ink-primary);
+    }
+
+    .settings-section {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .settings-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .settings-section h3 {
+      margin: 0 0 4px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .settings-desc {
+      margin: 0 0 10px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .settings-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .inline-input {
+      flex: 1 1 180px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-primary);
+      direction: ltr;
+      text-align: left;
+    }
+
+    .inline-input:focus {
+      outline: none;
+      border-color: var(--accent-civic);
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    .status-msg.ok {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+
+    .status-msg.err {
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+    }
+
+    .status-msg.warn {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+
+    /* AI Check Feedback Card */
+    .ai-box {
+      background: #F4F7FF;
+      border: 1px solid #C9D9FB;
+      border-right: 4px solid var(--accent-civic);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .ai-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .ai-box-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--accent-civic);
+    }
+
+    .ai-score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: var(--accent-civic-soft);
+      color: var(--accent-civic);
+      border: 1px solid #C9D9FB;
+    }
+
+    .ai-score-pill.good {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .ai-score-pill.mid {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .ai-score-pill.low {
+      background: var(--err-soft);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .ai-missing-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 6px;
+    }
+
+    .ai-missing-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+    }
+
+    .ai-note {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      line-height: 1.5;
+    }
+
+    .btn-ai {
+      background: var(--accent-civic-soft);
+      border-color: #B7CCF8;
+      color: var(--accent-civic);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+    }
+
+    .btn-ai:hover:not(:disabled) {
+      background: #DCE7FE;
+    }
+
+    .btn-ai:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
   </style>
 </head>
 <body>
@@ -1046,6 +1293,7 @@
         </div>
         <div class="live-metrics">
           <button type="button" class="rules-toggle" id="rulesToggleBtn" aria-expanded="false">כללי הבחינה</button>
+          <button type="button" class="rules-toggle" id="settingsToggleBtn" aria-haspopup="dialog" aria-controls="settingsModal">הגדרות</button>
           <span class="metric-pill" id="streakPill">רצף נכון: 0</span>
           <button type="button" class="metric-pill" id="mistakesPill" title="עבור לתרגול הטעויות שלי">קופסת טעויות: 0</button>
         </div>
@@ -1106,11 +1354,62 @@
     </section>
   </main>
 
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">הגדרות, גיבוי וסנכרון</h2>
+        <button type="button" class="modal-close" id="settingsCloseBtn" aria-label="סגור הגדרות">&times;</button>
+      </div>
+
+      <div class="settings-section">
+        <h3>העתקת התקדמות (גיבוי ידני)</h3>
+        <p class="settings-desc">מעתיק ללוח את כל ההתקדמות שלך מהדפדפן (קופסת הטעויות, רצפים, סטטיסטיקות, תרגילים ותשובות) כדי להעביר לטלפון או למכשיר אחר.</p>
+        <div class="settings-row">
+          <button type="button" class="btn btn-primary" id="copyDataBtn" style="padding:8px 16px;font-size:0.88rem;">העתק מידע</button>
+        </div>
+        <div class="status-msg" id="copyStatus" role="status"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>הדבקת התקדמות (שחזור או העברה)</h3>
+        <p class="settings-desc">הדבק את מחרוזת ה-JSON בתיבה למטה ולחץ על "הדבק / טען מידע" — או השאר ריק כדי לנסות לקרוא ישירות מהלוח.</p>
+        <textarea id="importDataInput" class="text-input" style="min-height:78px;direction:ltr;text-align:left;font-size:0.82rem;margin-bottom:8px;" placeholder='{"activeTab":"simulator",...}'></textarea>
+        <div class="settings-row">
+          <button type="button" class="btn btn-secondary" id="importDataBtn" style="padding:8px 16px;font-size:0.88rem;">הדבק / טען מידע</button>
+        </div>
+        <div class="status-msg" id="importStatus" role="status"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>סנכרון ענן בין דפדפנים (אופציונלי — Redis)</h3>
+        <p class="settings-desc">הזן קוד סנכרון אישי (4–64 תווים באנגלית, ספרות, מקף או קו תחתון) כדי לשמור או לטעון את ההתקדמות בין הטלפון למחשב. אם Upstash Redis לא מחובר בשרת, המערכת תמשיך לעבוד מקומית כרגיל.</p>
+        <div class="settings-row" style="margin-bottom:8px;">
+          <input type="text" id="syncCodeInput" class="inline-input" placeholder="לדוגמה: ziv-civics-2026" autocomplete="off" />
+        </div>
+        <div class="settings-row">
+          <button type="button" class="btn btn-primary" id="cloudSaveBtn" style="padding:8px 14px;font-size:0.86rem;">שמור לענן</button>
+          <button type="button" class="btn btn-secondary" id="cloudLoadBtn" style="padding:8px 14px;font-size:0.86rem;">טען מהענן</button>
+        </div>
+        <div class="status-msg" id="cloudStatus" role="status"></div>
+      </div>
+
+      <div class="settings-section">
+        <h3>איפוס התקדמות</h3>
+        <p class="settings-desc">מוחק את כל הנתונים השמורים מקומית בדפדפן זה (לא משפיע על גיבוי שכבר שמרת בענן).</p>
+        <div class="settings-row" id="modalResetRow">
+          <button type="button" class="btn btn-danger-outline" id="modalResetInitBtn" style="padding:8px 14px;font-size:0.86rem;">אפס התקדמות</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       'use strict';
 
       const STORAGE_KEY = 'civics_exam_trainer_v1';
+      const SYNC_CODE_KEY = 'civics_exam_trainer_sync_code';
       const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'];
 
       const TOPICS = {
@@ -2238,7 +2537,10 @@
         wasCorrect: false,
         markedReasoningWeak: false,
         graduatedFromBox: false,
-        boxProgressText: ''
+        boxProgressText: '',
+        aiLoading: false,
+        aiResult: null,
+        aiError: null
       };
 
       // Ephemeral UI state for current Find-the-Error exercise
@@ -2313,13 +2615,54 @@
         return 2 + (state.answeredCount % 2);
       }
 
+      // Verb / unrelated Hebrew forms that happen to contain a forbidden noun after a prefix letter (e.g., מ + סמלים = מסמלים)
+      const FORBIDDEN_EXCEPTIONS = new Set([
+        'מסמל', 'מסמלת', 'מסמלים', 'מסמלות',
+        'המסמל', 'המסמלת', 'המסמלים', 'המסמלות',
+        'שמסמל', 'שמסמלת', 'שמסמלים', 'שמסמלות',
+        'ומסמל', 'ומסמלת', 'ומסמלים', 'ומסמלות',
+        'לסמל', 'שמסמלים'
+      ]);
+
+      function escapeRegex(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
       function detectForbiddenWord(text, forbiddenWords) {
         if (!text || !forbiddenWords || !forbiddenWords.length) return null;
         const normalized = text.trim();
         if (!normalized) return null;
+
+        // Word boundary suitable for Hebrew text (start/end or whitespace/punctuation)
+        const BOUNDARY_START = '(?:^|[\\s,.;:!?()\\[\\]"\'«»\\-–—/])';
+        const BOUNDARY_END = '(?:$|[\\s,.;:!?()\\[\\]"\'«»\\-–—/])';
+
+        // Allowed single-letter Hebrew prefixes (בכל"מ + ו/ש);
+        // note that "מ" is checked carefully against FORBIDDEN_EXCEPTIONS so verbs like "מסמלים" don't false-positive.
+        const tokens = normalized.split(/[\s,.;:!?()\[\]"'«»\-–—/]+/).filter(Boolean);
+
         for (const word of forbiddenWords) {
-          if (normalized.includes(word)) {
-            return word;
+          const cleanWord = word.trim();
+          if (!cleanWord) continue;
+
+          // Multi-word phrase (e.g. "דין הדם", "אחוז החסימה")
+          if (cleanWord.includes(' ')) {
+            const phraseRegex = new RegExp(`${BOUNDARY_START}[ובהלכמש]?${escapeRegex(cleanWord)}${BOUNDARY_END}`);
+            if (phraseRegex.test(normalized)) {
+              return cleanWord;
+            }
+            continue;
+          }
+
+          // Single Hebrew word check via token matching
+          const singleRegex = new RegExp(`^[ובהלכמש]?${escapeRegex(cleanWord)}$`);
+          for (const token of tokens) {
+            if (FORBIDDEN_EXCEPTIONS.has(token)) continue;
+            // Extra guard: if forbidden word is "סמל"/"סמלים" and token starts with "מסמל", skip verb forms
+            if ((cleanWord === 'סמל' || cleanWord === 'סמלים') && /^[והש]?מסמל/.test(token)) continue;
+            if (singleRegex.test(token)) {
+              return cleanWord;
+            }
           }
         }
         return null;
@@ -2370,7 +2713,10 @@
           wasCorrect: false,
           markedReasoningWeak: false,
           graduatedFromBox: false,
-          boxProgressText: ''
+          boxProgressText: '',
+          aiLoading: false,
+          aiResult: null,
+          aiError: null
         };
       }
 
@@ -2539,12 +2885,50 @@
           .map(({ origIdx, dispIdx }) => `<li><strong>אפשרות ${OPTION_LETTERS[dispIdx]}:</strong> ${escapeHtml(q.distractors[origIdx])}</li>`)
           .join('');
 
+        let aiFeedbackHtml = '';
+        if (simTurn.aiResult) {
+          const r = simTurn.aiResult;
+          const scoreCls = r.score >= 80 ? 'good' : (r.score >= 55 ? 'mid' : 'low');
+          const missingHtml = r.missing && r.missing.length > 0
+            ? `<div class="ai-missing-list">${r.missing.map(m => `<span class="ai-missing-chip">חסר: ${escapeHtml(m)}</span>`).join('')}</div>`
+            : '';
+          const usedTermHtml = r.usedTerm
+            ? `<div class="status-msg warn visible" style="margin-top:6px;">ה-AI זיהה שימוש במושג עצמו בתוך ההגדרה — כדאי לנסח מחדש במונחי אזרחות אחרים.</div>`
+            : `<div class="status-msg ok visible" style="margin-top:6px;">מצוין — לא נעשה שימוש אסור במושג עצמו.</div>`;
+          aiFeedbackHtml = `
+            <div class="ai-box" id="aiFeedbackBox">
+              <div class="ai-box-head">
+                <span class="ai-box-title">משוב חכם על הנימוק (Gemini AI)</span>
+                <span class="ai-score-pill ${scoreCls}">ציון נימוק: ${r.score}/100</span>
+              </div>
+              ${usedTermHtml}
+              ${missingHtml}
+              <p class="ai-note">${escapeHtml(r.feedback)}</p>
+            </div>
+          `;
+        } else if (simTurn.aiError) {
+          aiFeedbackHtml = `
+            <div class="status-msg warn visible" style="margin-bottom:14px;">
+              ${escapeHtml(simTurn.aiError)}
+            </div>
+          `;
+        }
+
         const verdictHtml = simTurn.checked ? `
           <div class="feedback-panel visible" id="simFeedback">
             <div class="verdict-banner ${simTurn.wasCorrect ? 'is-ok' : 'is-err'}">
               <span>${simTurn.wasCorrect ? 'תשובה נכונה!' : `טעות — התשובה הנכונה היא אפשרות ${OPTION_LETTERS[correctDisplayIdx]}`}</span>
               ${simTurn.boxProgressText ? `<span class="verdict-sub">${escapeHtml(simTurn.boxProgressText)}</span>` : ''}
             </div>
+
+            <div style="margin-bottom:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-ai" id="aiCheckBtn" ${simTurn.aiLoading ? 'disabled' : ''}>
+                ${simTurn.aiLoading ? 'בודק את הנימוק עם AI...' : (simTurn.aiResult ? 'בדוק שוב עם AI' : 'בדיקת נימוק חכמה עם AI')}
+              </button>
+              <span style="font-size:0.8rem;color:var(--ink-muted);">בודק דיוק במונחי אזרחות ואי-שימוש במושג עצמו</span>
+            </div>
+
+            ${aiFeedbackHtml}
 
             <div class="model-box">
               <div class="model-box-title">נימוק מופת לבחינה (בלי להשתמש במושג עצמו)</div>
@@ -2639,11 +3023,54 @@
 
           document.getElementById('checkAnswerBtn').addEventListener('click', () => handleCheckAnswer(q));
         } else {
+          const aiCheckBtn = document.getElementById('aiCheckBtn');
+          if (aiCheckBtn) {
+            aiCheckBtn.addEventListener('click', () => handleAiCheck(q));
+          }
           const markWeakBtn = document.getElementById('markWeakBtn');
           if (markWeakBtn) {
             markWeakBtn.addEventListener('click', () => handleMarkReasoningWeak(q));
           }
           document.getElementById('nextQuestionBtn').addEventListener('click', () => handleNextQuestion(q.id));
+        }
+      }
+
+      async function handleAiCheck(q) {
+        if (simTurn.aiLoading || !simTurn.reasoning.trim()) return;
+        simTurn.aiLoading = true;
+        simTurn.aiError = null;
+        simTurn.aiResult = null;
+        renderSimulator();
+
+        try {
+          const resp = await fetch('/api/check', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question: q.q,
+              correctAnswer: q.options[q.correct],
+              modelAnswer: q.modelAnswer,
+              userAnswer: simTurn.selectedOption !== null ? q.options[simTurn.selectedOption] : '',
+              userReasoning: simTurn.reasoning,
+              concept: q.concept,
+              forbiddenWords: q.forbiddenWords
+            })
+          });
+
+          const data = await resp.json().catch(() => null);
+          if (!resp.ok || !data || typeof data.score !== 'number') {
+            const msg = (data && data.error)
+              ? data.error
+              : 'בדיקת ה-AI אינה זמינה כרגע (אם האתר פתוח מקומית או לפני הגדרת GEMINI_API_KEY ב-Vercel). ניתן להיעזר בנימוק המופת שלמטה.';
+            simTurn.aiError = msg;
+          } else {
+            simTurn.aiResult = data;
+          }
+        } catch (err) {
+          simTurn.aiError = 'לא ניתן להתחבר לשרת ה-AI (/api/check). בדוק חיבור או ודא שהאתר פרוס ב-Vercel עם GEMINI_API_KEY — בינתיים ניתן להשתמש בנימוק המופת שלמטה.';
+        } finally {
+          simTurn.aiLoading = false;
+          renderSimulator();
         }
       }
 
@@ -3144,6 +3571,220 @@
       }
 
       // ============================================================
+      // SETTINGS MODAL: COPY / PASTE / CLOUD SYNC / RESET
+      // ============================================================
+      function showStatus(id, kind, text) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = `status-msg visible ${kind}`;
+        el.textContent = text;
+      }
+
+      function clearStatus(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = 'status-msg';
+        el.textContent = '';
+      }
+
+      function openSettingsModal() {
+        clearStatus('copyStatus');
+        clearStatus('importStatus');
+        clearStatus('cloudStatus');
+        const syncInput = document.getElementById('syncCodeInput');
+        try {
+          syncInput.value = localStorage.getItem(SYNC_CODE_KEY) || '';
+        } catch (_) {}
+        renderModalResetRow(false);
+        document.getElementById('settingsModal').classList.add('open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      function renderModalResetRow(confirming) {
+        const row = document.getElementById('modalResetRow');
+        if (!row) return;
+        if (!confirming) {
+          row.innerHTML = `<button type="button" class="btn btn-danger-outline" id="modalResetInitBtn" style="padding:8px 14px;font-size:0.86rem;">אפס התקדמות</button>`;
+          document.getElementById('modalResetInitBtn').addEventListener('click', () => renderModalResetRow(true));
+        } else {
+          row.innerHTML = `
+            <span style="font-size:0.84rem;font-weight:700;color:var(--err);">בטוח שברצונך למחוק הכול?</span>
+            <button type="button" class="btn btn-danger-outline" id="modalResetConfirmBtn" style="padding:7px 12px;font-size:0.84rem;">כן, אפס הכול</button>
+            <button type="button" class="btn btn-secondary" id="modalResetCancelBtn" style="padding:7px 12px;font-size:0.84rem;">ביטול</button>
+          `;
+          document.getElementById('modalResetConfirmBtn').addEventListener('click', () => {
+            state = createDefaultState();
+            resetSimTurn();
+            resetErrTurn();
+            unseenRevealed = {};
+            try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            saveState();
+            renderModalResetRow(false);
+            switchTab(state.activeTab || 'simulator');
+            showStatus('copyStatus', 'ok', 'ההתקדמות אופסה בהצלחה.');
+          });
+          document.getElementById('modalResetCancelBtn').addEventListener('click', () => renderModalResetRow(false));
+        }
+      }
+
+      function validateAndApplyState(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) {
+          return false;
+        }
+        const looksValid = (
+          'questionStats' in rawObj ||
+          'mistakeBox' in rawObj ||
+          'errorMode' in rawObj ||
+          'unseenMode' in rawObj ||
+          'streak' in rawObj
+        );
+        if (!looksValid) return false;
+
+        const def = createDefaultState();
+        state = {
+          ...def,
+          ...rawObj,
+          questionStats: rawObj.questionStats && typeof rawObj.questionStats === 'object' ? rawObj.questionStats : {},
+          mistakeBox: rawObj.mistakeBox && typeof rawObj.mistakeBox === 'object' ? rawObj.mistakeBox : {},
+          errorMode: {
+            ...def.errorMode,
+            ...(rawObj.errorMode || {}),
+            completed: (rawObj.errorMode && rawObj.errorMode.completed) || {}
+          },
+          unseenMode: {
+            ...def.unseenMode,
+            ...(rawObj.unseenMode || {}),
+            answers: (rawObj.unseenMode && rawObj.unseenMode.answers) || {},
+            checks: (rawObj.unseenMode && rawObj.unseenMode.checks) || {}
+          }
+        };
+        resetSimTurn();
+        resetErrTurn();
+        saveState();
+        switchTab(state.activeTab || 'simulator');
+        return true;
+      }
+
+      async function handleCopyData() {
+        const serialized = JSON.stringify(state);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(serialized);
+          } else {
+            throw new Error('fallback');
+          }
+          showStatus('copyStatus', 'ok', 'המידע הועתק!');
+        } catch (_) {
+          // Fallback for mobile/older browsers
+          const ta = document.createElement('textarea');
+          ta.value = serialized;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          try {
+            const ok = document.execCommand('copy');
+            if (ok) showStatus('copyStatus', 'ok', 'המידע הועתק!');
+            else showStatus('copyStatus', 'warn', 'לא ניתן להעתיק אוטומטית — פתח את הדפדפן בדף מאובטח (HTTPS).');
+          } catch (e) {
+            showStatus('copyStatus', 'err', 'שגיאה בהעתקה ללוח.');
+          }
+          document.body.removeChild(ta);
+        }
+      }
+
+      async function handleImportData() {
+        const input = document.getElementById('importDataInput');
+        let text = input.value.trim();
+
+        if (!text && navigator.clipboard && navigator.clipboard.readText) {
+          try {
+            text = (await navigator.clipboard.readText()).trim();
+            if (text) input.value = text;
+          } catch (_) {
+            // Ignore clipboard permission denial and ask user to paste manually
+          }
+        }
+
+        if (!text) {
+          showStatus('importStatus', 'warn', 'הדבק קודם את מחרוזת ה-JSON שהעתקת מהמכשיר השני.');
+          return;
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(text);
+        } catch (_) {
+          showStatus('importStatus', 'err', 'הטקסט שהודבק אינו JSON תקין. ודא שהעתקת את כל המחרוזת בשלמותה.');
+          return;
+        }
+
+        if (!validateAndApplyState(parsed)) {
+          showStatus('importStatus', 'err', 'מבנה הנתונים אינו תואם לאפליקציית האזרחות.');
+          return;
+        }
+
+        showStatus('importStatus', 'ok', 'ההתקדמות נטענה ונשמרה בהצלחה בדפדפן זה!');
+      }
+
+      function getCleanSyncCode() {
+        const input = document.getElementById('syncCodeInput');
+        const code = (input ? input.value : '').trim();
+        if (!/^[a-zA-Z0-9_-]{4,64}$/.test(code)) {
+          showStatus('cloudStatus', 'err', 'קוד הסנכרון חייב להכיל 4–64 תווים באנגלית, ספרות, מקף (-) או קו תחתון (_).');
+          return null;
+        }
+        try { localStorage.setItem(SYNC_CODE_KEY, code); } catch (_) {}
+        return code;
+      }
+
+      async function handleCloudSave() {
+        const code = getCleanSyncCode();
+        if (!code) return;
+        showStatus('cloudStatus', 'warn', 'שומר לענן...');
+        try {
+          const resp = await fetch('/api/sync', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code, data: state })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            showStatus('cloudStatus', resp.status === 503 ? 'warn' : 'err', data.error || 'שמירה לענן נכשלה.');
+            return;
+          }
+          showStatus('cloudStatus', 'ok', 'ההתקדמות נשמרה לענן בהצלחה!');
+        } catch (_) {
+          showStatus('cloudStatus', 'warn', 'סנכרון ענן לא זמין כרגע (האתר פועל מקומית או לפני חיבור Redis). השתמש בכפתורי העתק/הדבק.');
+        }
+      }
+
+      async function handleCloudLoad() {
+        const code = getCleanSyncCode();
+        if (!code) return;
+        showStatus('cloudStatus', 'warn', 'טוען מהענן...');
+        try {
+          const resp = await fetch(`/api/sync?code=${encodeURIComponent(code)}`, { method: 'GET' });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            showStatus('cloudStatus', resp.status === 503 ? 'warn' : 'err', data.error || 'טעינה מהענן נכשלה.');
+            return;
+          }
+          if (!validateAndApplyState(data.data)) {
+            showStatus('cloudStatus', 'err', 'הנתונים שהתקבלו מהענן אינם תקינים.');
+            return;
+          }
+          showStatus('cloudStatus', 'ok', 'ההתקדמות נטענה מהענן בהצלחה!');
+        } catch (_) {
+          showStatus('cloudStatus', 'warn', 'סנכרון ענן לא זמין כרגע (האתר פועל מקומית או לפני חיבור Redis). השתמש בכפתורי העתק/הדבק.');
+        }
+      }
+
+      // ============================================================
       // BOOTSTRAP
       // ============================================================
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -3154,6 +3795,19 @@
         const drawer = document.getElementById('rulesDrawer');
         const isOpen = drawer.classList.toggle('open');
         this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      document.getElementById('settingsToggleBtn').addEventListener('click', openSettingsModal);
+      document.getElementById('settingsCloseBtn').addEventListener('click', closeSettingsModal);
+      document.getElementById('settingsModal').addEventListener('click', function (e) {
+        if (e.target === this) closeSettingsModal();
+      });
+      document.getElementById('copyDataBtn').addEventListener('click', handleCopyData);
+      document.getElementById('importDataBtn').addEventListener('click', handleImportData);
+      document.getElementById('cloudSaveBtn').addEventListener('click', handleCloudSave);
+      document.getElementById('cloudLoadBtn').addEventListener('click', handleCloudLoad);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeSettingsModal();
       });
 
       document.getElementById('mistakesPill').addEventListener('click', () => {
