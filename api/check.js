@@ -151,41 +151,45 @@ module.exports = async function handler(req, res) {
       'gemini-2.5-flash-lite',
       'gemini-2.5-flash',
       'gemini-2.0-flash',
-      'gemini-3.5-flash',
-      'gemini-flash-latest'
+      'gemini-3.5-flash'
     ].filter(Boolean);
 
     let response = null;
     let usedModel = null;
+    let lastErrorStatus = null;
     const tried = new Set();
 
     for (const candidate of candidates) {
       if (tried.has(candidate)) continue;
       tried.add(candidate);
-      const attempt = await callModel(candidate, 8000);
-      usedModel = attempt.modelName;
+      const attempt = await callModel(candidate, 9000);
       if (attempt.timedOut) {
         continue;
       }
-      // Fallback on 404 (not found), 503 (overloaded), or 429 (per-model rate limit)
+      if (attempt.resp.ok) {
+        response = attempt.resp;
+        usedModel = attempt.modelName;
+        break;
+      }
+      lastErrorStatus = attempt.resp.status;
       if (attempt.resp.status === 404 || attempt.resp.status === 503 || attempt.resp.status === 429) {
         response = attempt.resp;
+        usedModel = attempt.modelName;
         continue;
       }
       response = attempt.resp;
+      usedModel = attempt.modelName;
       break;
     }
 
-    // Dynamic fallback: query available models if static candidates failed with 404/503/429/timeout
-    if (!response || !response.ok) {
-      if (!response || response.status === 404 || response.status === 503 || response.status === 429) {
-        const discovered = await discoverFlashModel();
-        if (discovered && !tried.has(discovered)) {
-          const attempt = await callModel(discovered, 8000);
-          if (!attempt.timedOut && attempt.resp) {
-            response = attempt.resp;
-            usedModel = attempt.modelName;
-          }
+    // Dynamic fallback: query available models and retry the best one not yet tried
+    if ((!response || !response.ok) && (!lastErrorStatus || lastErrorStatus === 404 || lastErrorStatus === 503 || lastErrorStatus === 429)) {
+      const discovered = await discoverFlashModel();
+      if (discovered && !tried.has(discovered)) {
+        const attempt = await callModel(discovered, 9000);
+        if (!attempt.timedOut && attempt.resp) {
+          response = attempt.resp;
+          usedModel = attempt.modelName;
         }
       }
     }
