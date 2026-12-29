@@ -92,20 +92,39 @@ module.exports = async function handler(req, res) {
     }
   };
 
-  async function callModel(modelName) {
+  async function callModel(modelName, timeoutMs = 8000) {
     const cleanName = modelName.replace(/^models\//, '');
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-    const resp = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    return { resp, modelName: cleanName };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      return { resp, modelName: cleanName, timedOut: false };
+    } catch (e) {
+      if (e && e.name === 'AbortError') {
+        return { resp: null, modelName: cleanName, timedOut: true };
+      }
+      throw e;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async function discoverFlashModel() {
     try {
-      const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      let listResp;
+      try {
+        listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
       if (!listResp.ok) return null;
       const listData = await listResp.json();
       const models = Array.isArray(listData.models) ? listData.models : [];
@@ -116,7 +135,7 @@ module.exports = async function handler(req, res) {
         !/(tts|image|audio|embedding|veo|imagen|robotics)/i.test(m.name)
       );
       const preferred =
-        usable.find(m => /flash/i.test(m.name) && !/lite/i.test(m.name)) ||
+        usable.find(m => /flash-lite/i.test(m.name)) ||
         usable.find(m => /flash/i.test(m.name)) ||
         usable.find(m => /gemini/i.test(m.name)) ||
         usable[0];
@@ -129,9 +148,10 @@ module.exports = async function handler(req, res) {
   try {
     const candidates = [
       process.env.GEMINI_MODEL,
-      'gemini-3.5-flash',
+      'gemini-2.5-flash-lite',
       'gemini-2.5-flash',
       'gemini-2.0-flash',
+      'gemini-3.5-flash',
       'gemini-flash-latest'
     ].filter(Boolean);
 
@@ -142,26 +162,30 @@ module.exports = async function handler(req, res) {
     for (const candidate of candidates) {
       if (tried.has(candidate)) continue;
       tried.add(candidate);
-      const attempt = await callModel(candidate);
+      const attempt = await callModel(candidate, 8000);
+      usedModel = attempt.modelName;
+      if (attempt.timedOut) {
+        continue;
+      }
       // Fallback on 404 (not found), 503 (overloaded), or 429 (per-model rate limit)
       if (attempt.resp.status === 404 || attempt.resp.status === 503 || attempt.resp.status === 429) {
         response = attempt.resp;
-        usedModel = attempt.modelName;
         continue;
       }
       response = attempt.resp;
-      usedModel = attempt.modelName;
       break;
     }
 
-    // Dynamic fallback: query available models if static candidates failed with 404/503/429
+    // Dynamic fallback: query available models if static candidates failed with 404/503/429/timeout
     if (!response || !response.ok) {
       if (!response || response.status === 404 || response.status === 503 || response.status === 429) {
         const discovered = await discoverFlashModel();
         if (discovered && !tried.has(discovered)) {
-          const attempt = await callModel(discovered);
-          response = attempt.resp;
-          usedModel = attempt.modelName;
+          const attempt = await callModel(discovered, 8000);
+          if (!attempt.timedOut && attempt.resp) {
+            response = attempt.resp;
+            usedModel = attempt.modelName;
+          }
         }
       }
     }
@@ -169,7 +193,7 @@ module.exports = async function handler(req, res) {
     if (!response) {
       return res.status(502).json({
         configured: true,
-        error: 'לא נמצא מודל Gemini זמין עבור המפתח הזה. בדוק את ההרשאות ב-Google AI Studio.'
+        error: 'כל מודלי ה-Gemini הזמינים כרגע עמוסים או חרגו מזמן התגובה. נסה שוב בעוד כמה שניות או היעזר בנימוק המופת.'
       });
     }
 
@@ -177,7 +201,7 @@ module.exports = async function handler(req, res) {
       const errText = await response.text().catch(() => '');
       return res.status(502).json({
         configured: true,
-        error: `שגיאה בקריאה ל-Gemini API (HTTP ${response.status}). בדוק את המפתח או נסה שוב.`,
+        error: `שגיאה בקריאה ל-Gemini API (${usedModel}, HTTP ${response.status}). בדוק את המפתח או נסה שוב.`,
         model: usedModel,
         detail: errText ? errText.slice(0, 200) : undefined
       });
