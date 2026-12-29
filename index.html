@@ -167,6 +167,59 @@
       color: var(--ink-primary);
     }
 
+    .brand-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: auto;
+    }
+
+    .settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-civic-soft);
+      border: 1px solid #C9D9FB;
+      color: var(--accent-civic);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .settings-btn:hover {
+      background: #DCE7FE;
+    }
+
+    .settings-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 680px) {
+      .brand-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .brand-head {
+        width: 100%;
+      }
+      .live-metrics {
+        gap: 6px;
+      }
+      .metric-pill, .rules-toggle {
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+    }
+
     .rules-drawer {
       display: none;
       margin: 0 0 12px;
@@ -1284,16 +1337,24 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-row">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">אז</div>
-          <div>
-            <h1 class="brand-title">מאמן בחינה באזרחות</h1>
-            <span class="brand-sub">למידה מטעויות • 5 נושאי הבחינה</span>
+        <div class="brand-head">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">אז</div>
+            <div>
+              <h1 class="brand-title">מאמן בחינה באזרחות</h1>
+              <span class="brand-sub">למידה מטעויות • 5 נושאי הבחינה</span>
+            </div>
           </div>
+          <button type="button" class="settings-btn" id="settingsToggleBtn" aria-haspopup="dialog" aria-controls="settingsModal" aria-label="הגדרות">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.66.08 1.24.51 1.49 1.15H21a2 2 0 1 1 0 4h-.09c-.66 0-1.24.37-1.51.85z"></path>
+            </svg>
+            <span>הגדרות</span>
+          </button>
         </div>
         <div class="live-metrics">
           <button type="button" class="rules-toggle" id="rulesToggleBtn" aria-expanded="false">כללי הבחינה</button>
-          <button type="button" class="rules-toggle" id="settingsToggleBtn" aria-haspopup="dialog" aria-controls="settingsModal">הגדרות</button>
           <span class="metric-pill" id="streakPill">רצף נכון: 0</span>
           <button type="button" class="metric-pill" id="mistakesPill" title="עבור לתרגול הטעויות שלי">קופסת טעויות: 0</button>
         </div>
