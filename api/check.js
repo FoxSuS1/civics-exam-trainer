@@ -146,7 +146,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const candidates = [
+    const baseCandidates = [
       process.env.GEMINI_MODEL,
       'gemini-2.5-flash-lite',
       'gemini-2.5-flash',
@@ -154,62 +154,67 @@ module.exports = async function handler(req, res) {
       'gemini-3.5-flash'
     ].filter(Boolean);
 
-    let response = null;
-    let usedModel = null;
-    let lastErrorStatus = null;
-    const tried = new Set();
+    // Deduplicate
+    const candidates = [...new Set(baseCandidates)];
 
-    for (const candidate of candidates) {
-      if (tried.has(candidate)) continue;
-      tried.add(candidate);
-      const attempt = await callModel(candidate, 9000);
-      if (attempt.timedOut) {
-        continue;
+    async function tryOne(modelName, timeoutMs) {
+      const attempt = await callModel(modelName, timeoutMs);
+      if (attempt.timedOut || !attempt.resp) {
+        throw { status: 504, modelName: attempt.modelName };
       }
-      if (attempt.resp.ok) {
-        response = attempt.resp;
-        usedModel = attempt.modelName;
-        break;
+      if (!attempt.resp.ok) {
+        const errText = await attempt.resp.text().catch(() => '');
+        throw { status: attempt.resp.status, modelName: attempt.modelName, detail: errText };
       }
-      lastErrorStatus = attempt.resp.status;
-      if (attempt.resp.status === 404 || attempt.resp.status === 503 || attempt.resp.status === 429) {
-        response = attempt.resp;
-        usedModel = attempt.modelName;
-        continue;
-      }
-      response = attempt.resp;
-      usedModel = attempt.modelName;
-      break;
+      return attempt;
     }
 
-    // Dynamic fallback: query available models and retry the best one not yet tried
-    if ((!response || !response.ok) && (!lastErrorStatus || lastErrorStatus === 404 || lastErrorStatus === 503 || lastErrorStatus === 429)) {
+    let winner = null;
+    let lastErr = null;
+
+    // Round 1: Race the top 3 fast models in parallel — first HTTP 200 wins instantly!
+    const round1 = candidates.slice(0, 3);
+    try {
+      winner = await Promise.any(round1.map(m => tryOne(m, 9000)));
+    } catch (aggErr) {
+      if (aggErr && Array.isArray(aggErr.errors)) {
+        lastErr = aggErr.errors.find(e => e && e.status === 503) || aggErr.errors[0];
+      }
+    }
+
+    // Round 2: If all 3 failed (503/404/timeout), try remaining candidates + discovered models in parallel
+    if (!winner) {
+      const extra = candidates.slice(3);
       const discovered = await discoverFlashModel();
-      if (discovered && !tried.has(discovered)) {
-        const attempt = await callModel(discovered, 9000);
-        if (!attempt.timedOut && attempt.resp) {
-          response = attempt.resp;
-          usedModel = attempt.modelName;
+      if (discovered && !candidates.includes(discovered)) {
+        extra.push(discovered);
+      }
+      if (extra.length > 0) {
+        try {
+          winner = await Promise.any(extra.map(m => tryOne(m, 9000)));
+        } catch (aggErr2) {
+          if (aggErr2 && Array.isArray(aggErr2.errors)) {
+            lastErr = aggErr2.errors.find(e => e && e.status === 503) || lastErr || aggErr2.errors[0];
+          }
         }
       }
     }
 
-    if (!response) {
+    if (!winner) {
+      const st = lastErr && lastErr.status ? lastErr.status : 503;
+      const mn = lastErr && lastErr.modelName ? lastErr.modelName : 'unknown';
+      const isOverload = st === 503 || st === 429 || st === 504;
       return res.status(502).json({
         configured: true,
-        error: 'כל מודלי ה-Gemini הזמינים כרגע עמוסים או חרגו מזמן התגובה. נסה שוב בעוד כמה שניות או היעזר בנימוק המופת.'
+        error: isOverload
+          ? 'עומס זמני בשרתי Google Gemini (Free tier). המפתח שלך תקין — לחץ שוב בעוד כמה שניות או היעזר בנימוק המופת שלמטה.'
+          : `שגיאה בקריאה ל-Gemini API (${mn}, HTTP ${st}). נסה שוב או בדוק את המפתח.`,
+        model: mn
       });
     }
 
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      return res.status(502).json({
-        configured: true,
-        error: `שגיאה בקריאה ל-Gemini API (${usedModel}, HTTP ${response.status}). בדוק את המפתח או נסה שוב.`,
-        model: usedModel,
-        detail: errText ? errText.slice(0, 200) : undefined
-      });
-    }
+    const response = winner.resp;
+    const usedModel = winner.modelName;
 
     const data = await response.json();
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
