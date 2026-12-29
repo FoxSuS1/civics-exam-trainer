@@ -143,7 +143,10 @@ module.exports = async function handler(req, res) {
       if (tried.has(candidate)) continue;
       tried.add(candidate);
       const attempt = await callModel(candidate);
-      if (attempt.resp.status === 404) {
+      // Fallback on 404 (not found), 503 (overloaded), or 429 (per-model rate limit)
+      if (attempt.resp.status === 404 || attempt.resp.status === 503 || attempt.resp.status === 429) {
+        response = attempt.resp;
+        usedModel = attempt.modelName;
         continue;
       }
       response = attempt.resp;
@@ -151,13 +154,15 @@ module.exports = async function handler(req, res) {
       break;
     }
 
-    // Dynamic fallback: query available models for this API key if all static IDs returned 404
-    if (!response) {
-      const discovered = await discoverFlashModel();
-      if (discovered && !tried.has(discovered)) {
-        const attempt = await callModel(discovered);
-        response = attempt.resp;
-        usedModel = attempt.modelName;
+    // Dynamic fallback: query available models if static candidates failed with 404/503/429
+    if (!response || !response.ok) {
+      if (!response || response.status === 404 || response.status === 503 || response.status === 429) {
+        const discovered = await discoverFlashModel();
+        if (discovered && !tried.has(discovered)) {
+          const attempt = await callModel(discovered);
+          response = attempt.resp;
+          usedModel = attempt.modelName;
+        }
       }
     }
 
