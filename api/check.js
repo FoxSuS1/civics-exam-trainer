@@ -45,9 +45,6 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'חסרה שאלה או נימוק לבדיקה.' });
   }
 
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
   const systemInstruction = [
     'אתה מורה בכיר לאזרחות בישראל שבודק נימוקים קצרים לבחינה באזרחות.',
     'כלל מפתח מהבחינה: בהגדרת מושג אסור להשתמש במושג עצמו (או בנגזרת ישירה שלו כשם המושג), ויש להשתמש רק במונחים מתחום האזרחות.',
@@ -95,18 +92,87 @@ module.exports = async function handler(req, res) {
     }
   };
 
-  try {
-    const response = await fetch(endpoint, {
+  async function callModel(modelName) {
+    const cleanName = modelName.replace(/^models\//, '');
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const resp = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
+    return { resp, modelName: cleanName };
+  }
+
+  async function discoverFlashModel() {
+    try {
+      const listResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!listResp.ok) return null;
+      const listData = await listResp.json();
+      const models = Array.isArray(listData.models) ? listData.models : [];
+      const usable = models.filter(m =>
+        Array.isArray(m.supportedGenerationMethods) &&
+        m.supportedGenerationMethods.includes('generateContent') &&
+        typeof m.name === 'string' &&
+        !/(tts|image|audio|embedding|veo|imagen|robotics)/i.test(m.name)
+      );
+      const preferred =
+        usable.find(m => /flash/i.test(m.name) && !/lite/i.test(m.name)) ||
+        usable.find(m => /flash/i.test(m.name)) ||
+        usable.find(m => /gemini/i.test(m.name)) ||
+        usable[0];
+      return preferred ? preferred.name.replace(/^models\//, '') : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  try {
+    const candidates = [
+      process.env.GEMINI_MODEL,
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-flash-latest'
+    ].filter(Boolean);
+
+    let response = null;
+    let usedModel = null;
+    const tried = new Set();
+
+    for (const candidate of candidates) {
+      if (tried.has(candidate)) continue;
+      tried.add(candidate);
+      const attempt = await callModel(candidate);
+      if (attempt.resp.status === 404) {
+        continue;
+      }
+      response = attempt.resp;
+      usedModel = attempt.modelName;
+      break;
+    }
+
+    // Dynamic fallback: query available models for this API key if all static IDs returned 404
+    if (!response) {
+      const discovered = await discoverFlashModel();
+      if (discovered && !tried.has(discovered)) {
+        const attempt = await callModel(discovered);
+        response = attempt.resp;
+        usedModel = attempt.modelName;
+      }
+    }
+
+    if (!response) {
+      return res.status(502).json({
+        configured: true,
+        error: 'לא נמצא מודל Gemini זמין עבור המפתח הזה. בדוק את ההרשאות ב-Google AI Studio.'
+      });
+    }
 
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
       return res.status(502).json({
         configured: true,
         error: `שגיאה בקריאה ל-Gemini API (HTTP ${response.status}). בדוק את המפתח או נסה שוב.`,
+        model: usedModel,
         detail: errText ? errText.slice(0, 200) : undefined
       });
     }
