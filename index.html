@@ -1,0 +1,3125 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מאמן בחינה באזרחות — למידה מטעויות</title>
+  <style>
+    :root {
+      --bg-paper: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #EFF3F9;
+      --border: #DCE3EE;
+      --border-strong: #BFCBDD;
+      --ink-primary: #0F1E36;
+      --ink-secondary: #3C4F6B;
+      --ink-muted: #60738F;
+      --accent-civic: #1B4DDB;
+      --accent-civic-hover: #153EB5;
+      --accent-civic-soft: #EBF1FE;
+      --ok: #0E7C52;
+      --ok-soft: #EAF7F1;
+      --ok-border: #A9DFC7;
+      --err: #C82838;
+      --err-soft: #FDF0F1;
+      --err-border: #F2BCC2;
+      --warn: #A85D08;
+      --warn-soft: #FFF7E8;
+      --warn-border: #F3D19C;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 30, 54, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 30, 54, 0.06);
+      --font-sans: "Segoe UI", "Heebo", "Rubik", "Arial Hebrew", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Top Header & Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 16px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent-civic);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .live-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .metric-pill.has-mistakes {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+      cursor: pointer;
+    }
+
+    .metric-pill.has-mistakes:hover {
+      filter: brightness(0.97);
+    }
+
+    .metric-pill.streak-active {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .rules-toggle {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .rules-toggle:hover {
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+    }
+
+    .rules-drawer {
+      display: none;
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      background: var(--accent-civic-soft);
+      border: 1px solid #C9D9FB;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+    }
+
+    .rules-drawer.open {
+      display: block;
+    }
+
+    .rules-drawer ul {
+      margin: 4px 0 0;
+      padding-right: 18px;
+    }
+
+    .rules-drawer li {
+      margin-bottom: 3px;
+    }
+
+    /* Main Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .nav-tab.active {
+      color: var(--accent-civic);
+      border-bottom-color: var(--accent-civic);
+    }
+
+    .tab-badge {
+      display: inline-block;
+      margin-right: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .nav-tab.active .tab-badge {
+      background: var(--accent-civic-soft);
+      color: var(--accent-civic);
+    }
+
+    /* Workspace Container */
+    .workspace {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* Filter Chips */
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-chip {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .filter-chip.active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #FFFFFF;
+    }
+
+    .filter-chip.mistakes-chip.active {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: #FFFFFF;
+    }
+
+    /* Main Study Sheet Card */
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .sheet {
+        padding: 18px 15px;
+        border-radius: var(--radius-md);
+      }
+    }
+
+    .sheet-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--surface-subtle);
+    }
+
+    .meta-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .topic-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--accent-civic-soft);
+      color: var(--accent-civic);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .mistake-status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .question-counter {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .question-stem {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin: 0 0 18px;
+      line-height: 1.55;
+      max-width: 68ch;
+    }
+
+    /* Options List */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      text-align: right;
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent-civic);
+      background: #FAFCFF;
+    }
+
+    .option-btn:focus-visible {
+      outline: 2.5px solid var(--accent-civic);
+      outline-offset: 2px;
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent-civic);
+      background: var(--accent-civic-soft);
+    }
+
+    .option-btn.correct {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: #094D33;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--err);
+      background: var(--err-soft);
+      color: #871622;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-letter {
+      background: var(--accent-civic);
+      color: #FFFFFF;
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--ok);
+      color: #FFFFFF;
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--err);
+      color: #FFFFFF;
+    }
+
+    /* Reasoning Input */
+    .reasoning-block {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .field-hint {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--ink-primary);
+      background: var(--bg-paper);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      resize: vertical;
+      min-height: 82px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--accent-civic);
+      background: var(--surface);
+    }
+
+    .text-input:disabled {
+      opacity: 0.8;
+      cursor: default;
+    }
+
+    .forbidden-warning {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 0.86rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .forbidden-warning.visible {
+      display: block;
+    }
+
+    /* Action Buttons */
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2.5px solid var(--accent-civic);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent-civic);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-civic-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-subtle);
+    }
+
+    .btn-warn-outline {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .btn-warn-outline:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .btn-danger-outline {
+      background: var(--err-soft);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    /* Feedback Panel */
+    .feedback-panel {
+      display: none;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1.5px solid var(--border);
+      animation: reveal 0.2s ease-out;
+    }
+
+    .feedback-panel.visible {
+      display: block;
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .verdict-banner {
+      padding: 12px 15px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verdict-banner.is-ok {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+
+    .verdict-banner.is-err {
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+    }
+
+    .verdict-sub {
+      font-size: 0.84rem;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .model-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent-civic);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .model-box-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent-civic);
+      margin: 0 0 5px;
+    }
+
+    .model-box p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+      max-width: 68ch;
+    }
+
+    .distractors-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 15px;
+      margin-bottom: 16px;
+    }
+
+    .distractors-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      margin: 0 0 8px;
+    }
+
+    .distractor-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .distractor-list li {
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+      padding-right: 10px;
+      border-right: 2px solid var(--border-strong);
+    }
+
+    .distractor-list strong {
+      color: var(--ink-primary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .empty-state p {
+      margin: 0 auto 18px;
+      color: var(--ink-muted);
+      max-width: 46ch;
+      font-size: 0.95rem;
+    }
+
+    /* Find the Error Mode */
+    .flawed-quote {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      border-right: 4px solid var(--warn);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .flawed-quote-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+
+    .flawed-answer-line {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .flawed-reason-text {
+      font-size: 0.96rem;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .exercise-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .exercise-dots {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ex-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ex-dot.active {
+      background: var(--accent-civic);
+      border-color: var(--accent-civic);
+      color: #fff;
+    }
+
+    .ex-dot.done {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .ex-dot.active.done {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+
+    /* Unseen Passage Mode */
+    .passage-switcher {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .passage-card {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      max-width: 72ch;
+    }
+
+    .passage-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+    }
+
+    .passage-card p {
+      margin: 0 0 10px;
+      font-size: 0.96rem;
+      line-height: 1.72;
+      color: var(--ink-primary);
+    }
+
+    .passage-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .checklist-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .checklist-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    .checklist-score {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-civic-soft);
+      color: var(--accent-civic);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+      font-size: 0.93rem;
+      line-height: 1.45;
+    }
+
+    .check-item:hover {
+      background: var(--bg-paper);
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--ok);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-item.checked span {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    /* Summary Dashboard */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .topic-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .topic-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+
+    .topic-row-name {
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .topic-row-pct {
+      font-weight: 700;
+      color: var(--ink-secondary);
+      font-size: 0.86rem;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-civic);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-fill.high {
+      background: var(--ok);
+    }
+
+    .mistake-list-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .mistake-list-box h4 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+    }
+
+    .mistake-mini-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mistake-mini-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.88rem;
+    }
+
+    .reset-zone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">אז</div>
+          <div>
+            <h1 class="brand-title">מאמן בחינה באזרחות</h1>
+            <span class="brand-sub">למידה מטעויות • 5 נושאי הבחינה</span>
+          </div>
+        </div>
+        <div class="live-metrics">
+          <button type="button" class="rules-toggle" id="rulesToggleBtn" aria-expanded="false">כללי הבחינה</button>
+          <span class="metric-pill" id="streakPill">רצף נכון: 0</span>
+          <button type="button" class="metric-pill" id="mistakesPill" title="עבור לתרגול הטעויות שלי">קופסת טעויות: 0</button>
+        </div>
+      </div>
+
+      <div class="rules-drawer" id="rulesDrawer" role="region" aria-label="כללי הבחינה">
+        <strong>מבנה הבחינה וכללי מפתח:</strong>
+        <ul>
+          <li>משך הבחינה: <strong>80 דקות</strong>, ללא חומר עזר.</li>
+          <li><strong>חלק א' (50 נק'):</strong> קטע לא מוכר — עונים על 2 מתוך 3 שאלות.</li>
+          <li><strong>חלק ב' (50 נק'):</strong> שאלות אמריקאיות עם <strong>נימוק חובה</strong>.</li>
+          <li><strong>כלל ההגדרה:</strong> בהגדרת מושג אסור להשתמש במושג עצמו, ויש להשתמש רק במונחים מתחום האזרחות.</li>
+        </ul>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="מצבי תרגול">
+        <button type="button" class="nav-tab active" role="tab" aria-selected="true" data-tab="simulator">
+          סימולטור לולאת טעויות <span class="tab-badge" id="simBadge">38</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="find-error">
+          מצא את הטעות <span class="tab-badge" id="errBadge">0/12</span>
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="unseen">
+          קטע לא מוכר (חלק א')
+        </button>
+        <button type="button" class="nav-tab" role="tab" aria-selected="false" data-tab="summary">
+          סיכום ומעקב
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- TAB 1: SIMULATOR -->
+    <section id="panel-simulator" class="view-panel active" role="tabpanel">
+      <div class="filter-bar" id="topicFilters" role="group" aria-label="סינון לפי נושא"></div>
+      <div class="sheet" id="simulatorSheet"></div>
+    </section>
+
+    <!-- TAB 2: FIND THE ERROR -->
+    <section id="panel-find-error" class="view-panel" role="tabpanel">
+      <div class="exercise-nav">
+        <div class="exercise-dots" id="errorExerciseDots"></div>
+        <span class="question-counter" id="errorExerciseCounter"></span>
+      </div>
+      <div class="sheet" id="findErrorSheet"></div>
+    </section>
+
+    <!-- TAB 3: UNSEEN PASSAGE -->
+    <section id="panel-unseen" class="view-panel" role="tabpanel">
+      <div class="passage-switcher" id="passageSwitcher"></div>
+      <div class="sheet" id="unseenSheet"></div>
+    </section>
+
+    <!-- TAB 4: SUMMARY -->
+    <section id="panel-summary" class="view-panel" role="tabpanel">
+      <div id="summaryRoot"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'civics_exam_trainer_v1';
+      const OPTION_LETTERS = ['א', 'ב', 'ג', 'ד'];
+
+      const TOPICS = {
+        foundations: { id: 'foundations', label: 'יסודות המדינה וסמלים' },
+        declaration: { id: 'declaration', label: 'הכרזת העצמאות' },
+        knesset:     { id: 'knesset',     label: 'כנסת וממשלה' },
+        judiciary:   { id: 'judiciary',   label: 'רשות שופטת' },
+        elections:   { id: 'elections',   label: 'בחירות 2026' }
+      };
+
+      const TOPIC_ORDER = ['foundations', 'declaration', 'knesset', 'judiciary', 'elections'];
+
+      // ============================================================
+      // 1. SIMULATOR QUESTION BANK (38 questions across all 5 topics)
+      // Strictly grounded in the prompt + Judiciary PPTX + Elections 2026 PDF
+      // ============================================================
+      const QUESTIONS = [
+        // --- TOPIC 1: יסודות המדינה וסמלים (8 questions) ---
+        {
+          id: 'f1',
+          topic: 'foundations',
+          concept: 'ריבונות',
+          forbiddenWords: ['ריבונות', 'ריבונית', 'ריבון', 'ריבוני'],
+          q: 'איזה מבין המשפטים הבאים מגדיר בצורה המדויקת ביותר את יסוד הריבונות של מדינה?',
+          options: [
+            'קבלת אישור רשמי של מדינות אחרות ושל האו"ם להקמת המדינה.',
+            'עצמאות המדינה לנהל את ענייני הפנים והחוץ שלה ללא התערבות זרה.',
+            'קיומם של גבולות יבשתיים, ימיים ואוויריים שנקבעו בהסכמי שלום.',
+            'הימצאותם של מוסדות שלטון נבחרים לתקופה קצובה.'
+          ],
+          correct: 1,
+          modelAnswer: 'עצמאות מלאה של המסגרת המדינית לנהל את ענייני הפנים והחוץ שלה באופן בלעדי וללא התערבות של גורם זר; במשטר דמוקרטי העם הוא מקור הסמכות, ובמשטר דיקטטורי השליט.',
+          distractors: {
+            0: 'זוהי הגדרה של הכרה בין-לאומית, שאינה זהה לעצמאות הפנימית והחיצונית של המדינה.',
+            2: 'זהו תיאור של יסוד השטח (הטריטוריה) ולא של עצמאות ניהול ענייני המדינה.',
+            3: 'זהו תיאור של יסוד השלטון והמשטר הדמוקרטי, ולא של עצמאות המדינה כלפי פנים וחוץ.'
+          }
+        },
+        {
+          id: 'f2',
+          topic: 'foundations',
+          concept: 'שטח (טריטוריה)',
+          forbiddenWords: ['שטח', 'טריטוריה', 'טריטוריאלי'],
+          q: 'מה כולל יסוד השטח (הטריטוריה) של מדינה?',
+          options: [
+            'רק את פני הקרקע והחופים שנקבעו בהסכמי שלום.',
+            'יבשה (פני הקרקע, מתחת לפני הקרקע וחופים), מים טריטוריאליים ומרחב אווירי מעליהם.',
+            'רק את היבשה ואת המרחב האווירי, משום שהים שייך לכלל המדינות.',
+            'את אזור המגורים של האזרחים בלבד, ללא קשר לגבולות מוגדרים.'
+          ],
+          correct: 1,
+          modelAnswer: 'תחום גאוגרפי המוגדר בגבולות שנקבעו במלחמות או בהסכמים, והוא כולל את היבשה (פני הקרקע, תת-הקרקע והחופים), את רצועת הים הצמודה לחוף ואת המרחב האווירי שמעל היבשה והים.',
+          distractors: {
+            0: 'חסרים תת-הקרקע, המים והאוויר, וגם גבולות יכולים להיקבע במלחמות ולא רק בהסכמי שלום.',
+            2: 'הים הסמוך לחוף (מים טריטוריאליים) הוא חלק בלתי נפרד מהתחום המדיני.',
+            3: 'מדינה חייבת גבולות מוגדרים, ולא רק מקום מגורים של האוכלוסייה.'
+          }
+        },
+        {
+          id: 'f3',
+          topic: 'foundations',
+          concept: 'דין הדם',
+          forbiddenWords: ['דין הדם', 'דם'],
+          q: 'תינוק נולד במדינה זרה להורים המחזיקים באזרחות ישראלית, ומקבל אזרחות ישראלית בזכות הוריו. איזו שיטת אזרחות מתוארת כאן?',
+          options: [
+            'דין הקרקע.',
+            'דין הדם.',
+            'מעמד של תושב שאינו אזרח.',
+            'הכרה בין-לאומית.'
+          ],
+          correct: 1,
+          modelAnswer: 'זוהי שיטה להענקת אזרחות הקובעת את מעמדו של אדם על פי אזרחות הוריו, ללא תלות במקום שבו נולד בפועל.',
+          distractors: {
+            0: 'דין הקרקע מעניק אזרחות לפי מקום הלידה הגאוגרפי, ולא לפי אזרחות ההורים.',
+            2: 'תושב שאינו אזרח הוא אדם הגר במדינה בלי מעמד אזרחות מלא, כמו עובד זר או דיפלומט.',
+            3: 'הכרה בין-לאומית עוסקת ביחס של מדינות אחרות לעצמאות המדינה, ולא בקבלת אזרחות.'
+          }
+        },
+        {
+          id: 'f4',
+          topic: 'foundations',
+          concept: 'תושב שאינו אזרח',
+          forbiddenWords: ['תושב שאינו אזרח', 'תושב'],
+          q: 'עובד זר המתגורר בישראל ברישיון זמני טוען כי אינו חייב לציית לחוקי התעבורה וכי מותר לו להצביע לכנסת. מהו המצב החוקי הנכון לגביו?',
+          options: [
+            'הוא אינו חייב לציית לחוק, אך רשאי להצביע לכנסת.',
+            'הוא חייב בציות לחוקי המדינה, אך אינו רשאי לבחור או להיבחר לכנסת.',
+            'הוא פטור מציות לחוק ואינו רשאי להצביע לכנסת.',
+            'מרגע שהוא מתגורר בקביעות במדינה הוא מקבל אוטומטית זכות לבחור ולהיבחר.'
+          ],
+          correct: 1,
+          modelAnswer: 'אדם הגר במדינה ברישיון זמני ללא מעמד אזרחות מלא (כגון עובד זר, דיפלומט או סטודנט זר) מחויב בציות לחוקי המדינה, אך אינו נהנה ממלוא הזכויות הפוליטיות של בחירה והיבחרות לפרלמנט.',
+          distractors: {
+            0: 'להפך בדיוק: חובת הציות לחוק חלה עליו, והזכות לבחור שמורה לאזרחים.',
+            2: 'אין פטור מציות לחוקים במדינה שבה הוא שוהה.',
+            3: 'מגורים קבועים לבדם אינם מעניקים זכות בחירה לכנסת ללא אזרחות.'
+          }
+        },
+        {
+          id: 'f5',
+          topic: 'foundations',
+          concept: 'משטר דיקטטורי',
+          forbiddenWords: ['דיקטטורי', 'דיקטטורה', 'דיקטטור'],
+          q: 'איזה מאפיין שייך למשטר דיקטטורי ולא למשטר דמוקרטי?',
+          options: [
+            'קיום בחירות חופשיות לתקופה קצובה בחוק.',
+            'ריכוז סמכויות, מפלגה אחת, איסור ביקורת ושליט העומד מעל החוק.',
+            'שמירה על שוויון וחופש בקרב האזרחים.',
+            'ראיית העם כריבון ומקור הסמכות השלטונית.'
+          ],
+          correct: 1,
+          modelAnswer: 'שיטת שלטון שבה הסמכויות מרוכזות בידי גורם אחד, קיימת מפלגה יחידה, אורח החיים מוכתב מלמעלה, הביקורת אסורה, השליט עומד מעל החוק ומשך שלטונו תלוי בכוחו בלבד.',
+          distractors: {
+            0: 'בחירות חופשיות לתקופה קצובה הן מאפיין מובהק של משטר דמוקרטי.',
+            2: 'שוויון וחופש הם עקרונות יסוד של משטר דמוקרטי.',
+            3: 'בדמוקרטיה העם הוא הריבון; במשטר יחיד השליט הוא הריבון.'
+          }
+        },
+        {
+          id: 'f6',
+          topic: 'foundations',
+          concept: 'סמלי המדינה',
+          forbiddenWords: ['סמלים', 'סמלי', 'סמל'],
+          q: 'כיצד באים לידי ביטוי מרכיבי הדגל, סמל המדינה וההמנון בחיזוק עצמאותה של ישראל?',
+          options: [
+            'הדגל מבוסס על צבעי הטלית, הסמל כולל מנורת 7 קנים מבית המקדש וענפי זית, וההמנון מבטא תקווה למדינה עצמאית לעם היהודי.',
+            'הדגל מבוסס על תכנית החלוקה, הסמל כולל לוחות הברית בלבד, וההמנון עוסק בהכרה של האו"ם.',
+            'שלושתם נועדו להחליף את יסוד השטח ואת יסוד השלטון בהגדרת מדינה.',
+            'הם משמשים רק ביחסי החוץ ואין להם קשר לזהות היהודית או לעצמאות.'
+          ],
+          correct: 0,
+          modelAnswer: 'ביטויים חזותיים ומוזיקליים רשמיים המחזקים את תחושת העצמאות והשייכות הלאומית: צבעי הטלית בדגל, מנורת שבעת הקנים מבית המקדש עם ענפי זית, ושיר "התקווה" המבטא שאיפה למדינה עצמאית לעם היהודי.',
+          distractors: {
+            1: 'הדגל לקוח מצבעי הטלית והסמל ממנורת 7 הקנים וענפי הזית — לא מלוחות הברית ותכנית החלוקה.',
+            2: 'הם מחזקים את הריבונות, אך אינם מחליפים אף אחד מארבעת היסודות ההכרחיים.',
+            3: 'הם מבטאים באופן ישיר את הזהות הלאומית-יהודית ואת העצמאות.'
+          }
+        },
+        {
+          id: 'f7',
+          topic: 'foundations',
+          concept: 'הכרה בין-לאומית',
+          forbiddenWords: ['הכרה', 'מכירות', 'הכירו'],
+          q: 'מה ההבדל בין ארבעת היסודות ההכרחיים לקיום מדינה לבין הכרה בין-לאומית?',
+          options: [
+            'הכרה בין-לאומית היא היסוד החמישי שבלעדיו אין למדינה אוכלוסייה.',
+            'ארבעת היסודות הם שטח, אוכלוסייה, שלטון וריבונות; הכרה בין-לאומית היא אישור של מדינות אחרות לכך שהמדינה עצמאית.',
+            'הכרה בין-לאומית מחליפה את הצורך בשלטון ובשטח מוגדר.',
+            'רק מדינות שיש להן הסכם שלום עם ירדן ומצרים זקוקות להכרה בין-לאומית.'
+          ],
+          correct: 1,
+          modelAnswer: 'הסכמה והצהרה של מדינות אחרות בעולם לכך שמסגרת מדינית מסוימת היא עצמאית; זאת להבדיל מארבעת תנאי היסוד הפנימיים הנדרשים לעצם קיומה של מדינה (שטח, אוכלוסייה, שלטון ועצמאות).',
+          distractors: {
+            0: 'קיום אוכלוסייה אינו תלוי באישור מדינות אחרות, ואין חמישה יסודות הכרחיים.',
+            2: 'ללא שטח, אוכלוסייה, שלטון ועצמאות אין מדינה גם אם מדינות אחרות יתמכו בה.',
+            3: 'הסכמי השלום של ישראל עם ירדן ומצרים הם דוגמה להסכמים של ישראל, לא תנאי כללי.'
+          }
+        },
+        {
+          id: 'f8',
+          topic: 'foundations',
+          concept: 'אזרח',
+          forbiddenWords: ['אזרח', 'אזרחות', 'אזרחית'],
+          q: 'במה נבדל מעמדו של אזרח ממעמדו של תושב שאינו אזרח?',
+          options: [
+            'רק תושב שאינו אזרח חייב לשלם מסים ולציית לחוק.',
+            'לאזרח יש את מלוא הזכויות והחובות במדינה, כולל הזכות לבחור ולהיבחר לכנסת.',
+            'אזרח פטור מחובת הציות לחוק אם נולד במדינה לפי דין הקרקע.',
+            'תושב שאינו אזרח רשאי להיבחר לכנסת אך אינו רשאי להצביע.'
+          ],
+          correct: 1,
+          modelAnswer: 'אדם בעל זיקה משפטית ומדינית מלאה למדינה, הנהנה ממלוא הזכויות ונושא במלוא החובות, ובכלל זאת הזכות להשתתף בבחירות לפרלמנט כבוחר וכמועמד.',
+          distractors: {
+            0: 'גם מי שיש לו זיקה מלאה וגם תושב זמני חייבים בציות לחוק.',
+            2: 'חובת הציות לחוק חלה על כל אדם במדינה ללא קשר לשיטת קבלת המעמד.',
+            3: 'תושב שאינו אזרח אינו יכול לא לבחור ולא להיבחר לכנסת.'
+          }
+        },
+
+        // --- TOPIC 2: הכרזת העצמאות (7 questions) ---
+        {
+          id: 'd1',
+          topic: 'declaration',
+          concept: 'הצדקה משפטית בין-לאומית',
+          forbiddenWords: ['משפטית', 'בין-לאומית', 'הצדקה'],
+          q: 'איזה אירוע מוזכר בהכרזת העצמאות כהצדקה המשפטית הבין-לאומית להקמת מדינת ישראל?',
+          options: [
+            'הקשר התנ"כי לארץ ישראל והגירוש ממנה.',
+            'החלטת האו"ם מכ"ט בנובמבר 1947 על תכנית החלוקה לשתי מדינות וירושלים בינלאומית.',
+            'אסון השואה והצורך למנוע אסון נוסף בעתיד.',
+            'זכותו של כל עם לעמוד ברשות עצמו באופן טבעי.'
+          ],
+          correct: 1,
+          modelAnswer: 'ביסוס הזכות להקים מדינה על החלטת מוסד העמים המאוחדים מכ"ט בנובמבר 1947, שקבעה את חלוקת הארץ לשתי מדינות עצמאיות תוך השארת ירושלים במעמד מיוחד.',
+          distractors: {
+            0: 'הקשר התנ"כי והשאיפה לשוב לארץ הם ההצדקה ההיסטורית.',
+            2: 'מניעת אסון נוסף כמו השואה היא ההצדקה המוסרית.',
+            3: 'זכות העם לעמוד ברשות עצמו היא ההצדקה הטבעית.'
+          }
+        },
+        {
+          id: 'd2',
+          topic: 'declaration',
+          concept: 'הצדקה מוסרית',
+          forbiddenWords: ['מוסרית', 'הצדקה'],
+          q: 'הכרזת העצמאות מדגישה את לקחי השואה ואת הצורך בבית בטוח לעם היהודי. איזו הצדקה באה כאן לידי ביטוי?',
+          options: [
+            'הצדקה היסטורית.',
+            'הצדקה מוסרית.',
+            'הצדקה משפטית בין-לאומית.',
+            'הצדקה טבעית.'
+          ],
+          correct: 1,
+          modelAnswer: 'נימוק ערכי-אנושי להקמת מדינה עצמאית לעם היהודי כדי להעניק לו ביטחון ולמנוע הישנות של אסון כבד כדוגמת השואה.',
+          distractors: {
+            0: 'הנימוק ההיסטורי מתמקד בקשר העתיק מהתנ"ך, בגירוש ובשאיפה לחזור.',
+            2: 'הנימוק המשפטי נשען על החלטת האו"ם בכ"ט בנובמבר 1947.',
+            3: 'הנימוק הטבעי מתבסס על זכותו של כל עם, ככל העמים, לעמוד ברשות עצמו.'
+          }
+        },
+        {
+          id: 'd3',
+          topic: 'declaration',
+          concept: 'אופי יהודי בהכרזת העצמאות',
+          forbiddenWords: ['אופי יהודי', 'יהודית', 'יהודי'],
+          q: 'איזה מרכיב מפסקאות 11–13 בהכרזת העצמאות מבטא את אופייה היהודי של המדינה?',
+          options: [
+            'הבטחת חופש דת, מצפון, לשון, חינוך ותרבות.',
+            'קביעת שם המדינה "ישראל", הגדרתה כמדינה יהודית, עלייה חופשית וקיבוץ גלויות.',
+            'שמירה על המקומות הקדושים של כל הדתות.',
+            'מתן שוויון זכויות חברתי ומדיני גמור בלי הבדל דת, גזע ומין.'
+          ],
+          correct: 1,
+          modelAnswer: 'הגדרת זהותה הלאומית של המדינה באמצעות שמה ("ישראל") והקשר הרציף עם בני העם בתפוצות על ידי פתיחת שערים לעלייה חופשית וקיבוץ גלויות.',
+          distractors: {
+            0: 'חופש דת, מצפון, לשון, חינוך ותרבות מבטאים את יסוד החירות באופי הדמוקרטי.',
+            2: 'שמירה על המקומות הקדושים של כל הדתות שייכת לעקרון השוויון והאופי הדמוקרטי.',
+            3: 'שוויון זכויות גמור ללא הבדל דת, גזע ומין מבטא את האופי הדמוקרטי של המדינה.'
+          }
+        },
+        {
+          id: 'd4',
+          topic: 'declaration',
+          concept: 'אופי דמוקרטי בהכרזת העצמאות',
+          forbiddenWords: ['דמוקרטי', 'דמוקרטיה', 'דמוקרטית'],
+          q: 'איזה זוג ערכים מרכזי מבטא את אופייה הדמוקרטי של המדינה בפסקאות 11–13 להכרזת העצמאות?',
+          options: [
+            'עלייה חופשית וקיבוץ גלויות.',
+            'שוויון (ללא הבדל דת, גזע ומין ושמירה על מקומות קדושים) וחירות (חופש דת, מצפון, לשון, חינוך ותרבות).',
+            'דין הדם ודין הקרקע.',
+            'הצדקה היסטורית והצדקה טבעית.'
+          ],
+          correct: 1,
+          modelAnswer: 'התחייבות המדינה לפעול לטובת כל תושביה מתוך שוויון זכויות חברתי ומדיני מלא לכל אזרחיה ללא אפליה, לצד הבטחת חירויות יסוד כגון חופש דת, מצפון, לשון, חינוך ותרבות.',
+          distractors: {
+            0: 'עלייה חופשית וקיבוץ גלויות שייכים לאופי היהודי של המדינה.',
+            2: 'אלו שיטות להענקת אזרחות מיסודות המדינה, ולא ערכי פסקאות 11–13.',
+            3: 'אלו הצדקות להקמת המדינה (פסקאות 1–10), לא מאפייני המשטר.'
+          }
+        },
+        {
+          id: 'd5',
+          topic: 'declaration',
+          concept: 'הקריאה לערביי ישראל',
+          forbiddenWords: ['ערבים', 'ערביי'],
+          q: 'מה כוללת הפנייה (הקריאה) לערביי ישראל בחלקה האחרון של הכרזת העצמאות?',
+          options: [
+            'בקשה לסייע בקבלת המדינה למשפחת העמים באו"ם.',
+            'קריאה לשמור על השלום ולהשתתף בבניית המדינה על בסיס אזרחות מלאה ושווה ונציגות מתאימה.',
+            'קריאה לעלות ארצה ולהתגייס להקמת מוסדות המדינה.',
+            'הצעה לחלוקת הארץ לשתי מדינות וירושלים בינלאומית.'
+          ],
+          correct: 1,
+          modelAnswer: 'פנייה רשמית לתושבי המדינה הלא-יהודים לשמור על השלום ולהיות שותפים בבניין המדינה מתוך מעמד אזרחי מלא ושווה וייצוג הולם במוסדותיה.',
+          distractors: {
+            0: 'זוהי הקריאה המופנית אל ארגון האומות המאוחדות (האו"ם).',
+            2: 'זוהי הקריאה המופנית אל יהודי התפוצות.',
+            3: 'זוהי תכנית החלוקה של האו"ם מ-1947 (ההצדקה המשפטית), לא הפנייה בסוף ההכרזה.'
+          }
+        },
+        {
+          id: 'd6',
+          topic: 'declaration',
+          concept: 'עבור מי מוקמת המדינה',
+          forbiddenWords: ['עבור מי', 'מוקמת'],
+          q: 'לפי פסקאות 14 ועד סוף הכרזת העצמאות, עבור אילו שלוש קבוצות מוקמת המדינה ומאיזו סיבה?',
+          options: [
+            'יהודים אזרחים, ערבים אזרחים (מעצם היותה דמוקרטית) ויהודים בתפוצות (מעצם היותה יהודית).',
+            'יהודים אזרחים בלבד, משום שזוהי מדינת לאום יהודית.',
+            'אזרחי ישראל ותושבי המדינות השכנות בלבד.',
+            'תושבים זמניים, דיפלומטים וחברי האו"ם.'
+          ],
+          correct: 0,
+          modelAnswer: 'המסמך ההצהרתי הראשון קובע כי המדינה מיועדת לכלל אזרחיה — יהודים וערבים כאחד (מכוח אופייה הדמוקרטי השוויוני) — וכן ליהודי התפוצות בעולם (מכוח אופייה הלאומי היהודי).',
+          distractors: {
+            1: 'מתעלם מהמחויבות הדמוקרטית לאזרחים הערבים ומהזיקה ליהודי התפוצות.',
+            2: 'לתושבי המדינות השכנות הופנתה קריאה לשלום ושיתוף פעולה, אך המדינה לא הוקמה עבורם.',
+            3: 'קבוצות אלו כלל אינן נמנות כקהל היעד של הקמת המדינה בהכרזה.'
+          }
+        },
+        {
+          id: 'd7',
+          topic: 'declaration',
+          concept: 'ארבע הקריאות בהכרזת העצמאות',
+          forbiddenWords: ['קריאות', 'פניות', 'קריאה'],
+          q: 'אל מי מופנות ארבע הקריאות (הפניות) בסוף הכרזת העצמאות?',
+          options: [
+            'לאו"ם, לערביי ישראל, למדינות השכנות וליהודי התפוצות.',
+            'לכנסת, לממשלה, לבית המשפט העליון ולנשיא המדינה.',
+            'לירדן, למצרים, לבריטניה ולארצות הברית.',
+            'לתושבים הזמניים, לעולים החדשים, לשופטים ולמבקר המדינה.'
+          ],
+          correct: 0,
+          modelAnswer: 'המסמך מסיים בפניות רשמיות לארבעה גורמים: האו"ם (סיוע וקבלה למשפחת העמים), ערביי ישראל (שלום ואזרחות שווה), המדינות השכנות (שלום ופיתוח אזורי) ויהודי התפוצות (עלייה וסיוע).',
+          distractors: {
+            1: 'אלו מוסדות שלטון פנימיים של המדינה, ולא ארבעת הנמענים שבסוף ההכרזה.',
+            2: 'ההכרזה פונה למדינות השכנות באופן כללי ולא נוקבת ברשימה זו של מדינות.',
+            3: 'אלו אינם הנמענים שאליהם פונה הכרזת העצמאות.'
+          }
+        },
+
+        // --- TOPIC 3: כנסת וממשלה (9 questions) ---
+        {
+          id: 'k1',
+          topic: 'knesset',
+          concept: 'משטר פרלמנטרי',
+          forbiddenWords: ['פרלמנטרי', 'פרלמנט'],
+          q: 'מה מאפיין את היחס בין הכנסת לממשלה במשטר הפרלמנטרי בישראל?',
+          options: [
+            'העם בוחר ישירות את הממשלה בנפרד מהכנסת, ולכנסת אסור להפיל אותה.',
+            'הכנסת היא היחידה הנבחרת ע"י העם; הממשלה צומחת מתוכה, זקוקה לאמון 61 ח"כים ועלולה ליפול באי-אמון של 61 ח"כים.',
+            'הממשלה היא הריבון וממנה את 120 חברי הכנסת ל-4 שנים.',
+            'הכנסת זקוקה לאמון הממשלה כדי לחוקק חוקים.'
+          ],
+          correct: 1,
+          modelAnswer: 'שיטת משטר שבה בית הנבחרים הוא המוסד היחיד הנבחר ישירות בידי האזרחים והוא הריבון; הרשות המבצעת צומחת מתוכו, נשענת על תמיכת רוב של 61 נבחרים, אחראית בפניו ועלולה להתפטר בהצבעת אי-אמון.',
+          distractors: {
+            0: 'בישראל העם אינו בוחר ישירות את הממשלה, והכנסת בהחלט יכולה להפיל אותה באי-אמון.',
+            2: 'במשטר זה המצב הפוך: בית הנבחרים הוא הריבון והממשלה יונקת ממנו את סמכותה.',
+            3: 'הכנסת היא הרשות המחוקקת ואינה זקוקה לאמון הממשלה כדי לחוקק.'
+          }
+        },
+        {
+          id: 'k2',
+          topic: 'knesset',
+          concept: 'שאילתה',
+          forbiddenWords: ['שאילתה', 'שאילתות'],
+          q: 'חבר כנסת מבקש לשאול שר שאלה מבוססת עובדות במליאת הכנסת. באיזה כלי פיקוח מדובר, ותוך כמה זמן על השר להשיב?',
+          options: [
+            'הצעה לסדר היום — מענה תוך 8 ימים.',
+            'שאילתה — מענה תוך 21 יום (עם אפשרות להארכה של 21 יום נוספים).',
+            'חקיקת משנה — מענה תוך 3 חודשים.',
+            'הצבעת אי-אמון — מענה מיידי באישור 61 ח"כים.'
+          ],
+          correct: 1,
+          modelAnswer: 'כלי פיקוח גלוי המופעל במליאה שבו חבר כנסת מפנה לשר פנייה מבוססת עובדות; על השר להשיב בתוך 21 יום (וניתן להאריך ב-21 יום נוספים), במטרה לפקח על שרים, לבטא את האזרחים, לעורר תשומת לב ציבורית ולחשוף שחיתות.',
+          distractors: {
+            0: 'הצעה לסדר היום מעלה נושא לדיון באישור יו"ר הכנסת ואינה קשורה למועד 8 ימים.',
+            2: 'חקיקת משנה היא סמכות של הממשלה לפרט חוק ראשי, לא כלי פיקוח של ח"כ.',
+            3: 'אי-אמון נועד להפיל ממשלה ברוב של 61 ח"כים, לא לקבל תשובה עובדתית משר.'
+          }
+        },
+        {
+          id: 'k3',
+          topic: 'knesset',
+          concept: 'ועדות הכנסת',
+          forbiddenWords: ['ועדה', 'ועדות'],
+          q: 'מה מייחד את עבודת ועדות הכנסת לעומת עבודת המליאה?',
+          options: [
+            'הוועדות פתוחות תמיד לכלל הציבור ומשתתפים בהן כל 120 חברי הכנסת.',
+            'הוועדות פועלות בייצוג יחסי, חלקן סגורות לציבור, ניתן לזמן אליהן מומחים, והן מנסחות הצעות חוק ומאשרות חקיקת משנה.',
+            'רק בוועדות ניתן להצביע אי-אמון בממשלה ולאשר את חוק התקציב.',
+            'בוועדות חברים שרים בלבד ללא נציגי אופוזיציה.'
+          ],
+          correct: 1,
+          modelAnswer: 'מישור העבודה המקצועי והמצומצם של בית הנבחרים, המורכב מנציגי הסיעות ביחס יחסי, שבו ניתן לקיים דיונים סגורים ולזמן אנשי מקצוע לצורך ניסוח הצעות חוק לאחר קריאה טרומית/ראשונה ופיקוח על תקנות הממשלה.',
+          distractors: {
+            0: 'זהו תיאור של המליאה (גלויה, כל 120 הח"כים), לא של המישור המצומצם.',
+            2: 'הצבעת אי-אמון וחוק התקציב מתקיימים במליאת הכנסת.',
+            3: 'הייצוג הוא יחסי של סיעות הכנסת, כולל האופוזיציה.'
+          }
+        },
+        {
+          id: 'k4',
+          topic: 'knesset',
+          concept: 'סמכות שיורית',
+          forbiddenWords: ['שיורית', 'שיורי'],
+          q: 'התעוררה בעיה לאומית חדשה שהחוק אינו מטיל את הטיפול בה על אף רשות אחרת. מכוח איזו סמכות רשאית הממשלה לפעול?',
+          options: [
+            'חקיקה ראשית.',
+            'סמכות שיורית של הממשלה.',
+            'אסיפה מכוננת.',
+            'סמכות בג"ץ.'
+          ],
+          correct: 1,
+          modelAnswer: 'סמכותה של הרשות המבצעת לבצע בשם המדינה כל פעולה שאינה מוטלת על פי חוק על רשות שלטונית אחרת.',
+          distractors: {
+            0: 'חקיקה ראשית היא סמכותה הבלעדית של הכנסת.',
+            2: 'אסיפה מכוננת היא תפקיד הכנסת בחיבור חוקי יסוד וחוקה.',
+            3: 'בג"ץ הוא תפקיד של בית המשפט העליון ברשות השופטת.'
+          }
+        },
+        {
+          id: 'k5',
+          topic: 'knesset',
+          concept: 'חקיקת משנה',
+          forbiddenWords: ['חקיקת משנה', 'משנה'],
+          q: 'איזה תיאור מציג נכונה את סמכות חקיקת המשנה של הממשלה ואת מגבלותיה?',
+          options: [
+            'צווים, תקנות וחוקי עזר עירוניים המפרטים ביצוע חוק ראשי; אסור שיסתרו חקיקה ראשית והם נתונים לפיקוח ועדות הכנסת.',
+            'חוקי יסוד שהממשלה מחוקקת כאשר הכנסת בפגרה, והם גוברים על חוקי הכנסת.',
+            'הצעות חוק פרטיות שחברי הכנסת מגישים במליאה.',
+            'פסקי דין של בית משפט השלום המפרשים חוקים.'
+          ],
+          correct: 0,
+          modelAnswer: 'תקנות, צווים וחוקי עזר עירוניים שקובעת הרשות המבצעת כדי לפרט כיצד ליישם חוק ראשי, בשל חלוקת עומס והתמחות מקצועית; אסור להם לסתור את חוקי הכנסת והם מפוקחים בידי ועדות הכנסת.',
+          distractors: {
+            1: 'חוקי יסוד הם תפקיד הכנסת כאסיפה מכוננת, ותקנות ממשלה לעולם אינן גוברות על חוק ראשי.',
+            2: 'הצעות חוק במליאה הן חלק מהליך החקיקה הראשית של הכנסת.',
+            3: 'פסקי דין הם חלק מתפקיד הרשות השופטת בפרשנות החוק.'
+          }
+        },
+        {
+          id: 'k6',
+          topic: 'knesset',
+          concept: 'הרכב הממשלה וחובת חברות בכנסת',
+          forbiddenWords: ['ח"כ', 'חבר כנסת'],
+          q: 'מבין בעלי התפקידים בממשלה, מי חייב להיות חבר כנסת ומי אינו חייב?',
+          options: [
+            'ראש הממשלה וכל השרים חייבים להיות חברי כנסת, ואילו סגני שרים אינם חייבים.',
+            'ראש הממשלה וסגני שרים חייבים להיות חברי כנסת, ואילו שרים (אף שרובם כאלה) אינם חייבים.',
+            'רק ראש הממשלה חייב להיות חבר כנסת; שרים וסגני שרים אינם חייבים.',
+            'אף אחד מחברי הממשלה אינו חייב להיות חבר כנסת בשל הפרדת רשויות.'
+          ],
+          correct: 1,
+          modelAnswer: 'על פי כללי המשטר בישראל, ראש הרשות המבצעת וסגני השרים מחויבים להשתייך לבית הנבחרים, בעוד ששרים רגילים ברובם מגיעים מתוך הכנסת אך החוק אינו מחייב זאת.',
+          distractors: {
+            0: 'טעות נפוצה: דווקא שרים אינם חייבים להיות חברי כנסת, ואילו סגני שרים כן חייבים.',
+            2: 'שגוי משום שגם סגני שרים מחויבים להיות נבחרי ציבור בכנסת.',
+            3: 'בישראל קיים משטר פרלמנטרי שבו הממשלה צומחת מהכנסת וראש הממשלה וסגני השרים חייבים להיות מתוכה.'
+          }
+        },
+        {
+          id: 'k7',
+          topic: 'knesset',
+          concept: 'חוק התקציב ככלי פיקוח',
+          forbiddenWords: ['תקציב', 'התקציב'],
+          q: 'מדוע נחשב אישור תקציב המדינה לאחד מכלי הפיקוח החזקים ביותר של הכנסת על הממשלה?',
+          options: [
+            'משום שאי-אישור התקציב בכנסת כמוהו כהבעת אי-אמון בממשלה.',
+            'משום שרק האופוזיציה רשאית להצביע עליו.',
+            'משום שוועדת הבחירות המרכזית קובעת אותו.',
+            'משום שהוא מחייב רוב של 120 חברי כנסת.'
+          ],
+          correct: 0,
+          modelAnswer: 'המליאה מפקחת על מדיניות הממשלה באמצעות אישור התוכנית הכספית של המדינה; אם הממשלה אינה מצליחה להעביר אותה בפרלמנט, הדבר נחשב להבעת אי-אמון ועלול להביא להפלתה.',
+          distractors: {
+            1: 'כלל 120 חברי הכנסת (קואליציה ואופוזיציה) מצביעים על החוק במליאה.',
+            2: 'ועדת הבחירות המרכזית אחראית על ניהול הבחירות, לא על הכספים של הממשלה.',
+            3: 'אין דרישה להסכמה פה אחד של כל 120 הח"כים.'
+          }
+        },
+        {
+          id: 'k8',
+          topic: 'knesset',
+          concept: 'אסיפה מכוננת',
+          forbiddenWords: ['מכוננת', 'אסיפה'],
+          q: 'באיזה מתפקידי הכנסת היא מחוקקת חוקי יסוד (בדרך לגיבוש חוקה)?',
+          options: [
+            'בתפקידה כרשות מבצעת.',
+            'בתפקידה כאסיפה מכוננת.',
+            'בתפקידה במינוי בכירים.',
+            'בתפקידה בהגשת שאילתות.'
+          ],
+          correct: 1,
+          modelAnswer: 'אחד מתפקידיו הייחודיים של בית הנבחרים הישראלי הוא עיצוב תשתית חוקתית למדינה באמצעות חיבור חוקי יסוד שנועדו להרכיב חוקה.',
+          distractors: {
+            0: 'הרשות המבצעת היא הממשלה, לא הכנסת.',
+            2: 'מינוי בכירים עוסק בבחירת נשיא המדינה, מבקר המדינה ונציגים בוועדה לבחירת שופטים.',
+            3: 'שאילתות הן כלי פיקוח על שרים במליאה, לא הליך חקיקת חוקי יסוד.'
+          }
+        },
+        {
+          id: 'k9',
+          topic: 'knesset',
+          concept: 'אופוזיציה',
+          forbiddenWords: ['אופוזיציה', 'אופוזיציונית'],
+          q: 'מהם תפקידי האופוזיציה בכנסת?',
+          options: [
+            'לתמוך באופן קבוע בממשלה ולהימנע מהשתתפות בוועדות.',
+            'לבקר את השלטון, להציג חלופה שלטונית, ולהשתתף בחקיקה ובוועדות.',
+            'למנות שרים וסגני שרים בממשלה.',
+            'להוציא צווי מניעה נגד תעמולת בחירות אסורה.'
+          ],
+          correct: 1,
+          modelAnswer: 'סיעות המיעוט בכנסת שאינן תומכות בממשלה ופועלות לפיקוח וביקורת על השלטון, להצגת מדיניות חלופית ולשותפות פעילה בעבודת החקיקה ובוועדות.',
+          distractors: {
+            0: 'תמיכה בממשלה היא תפקיד הקואליציה, והמיעוט כן משתתף באופן פעיל בוועדות.',
+            2: 'הרכבת הממשלה ומינוי שרים נעשים במסגרת הקואליציה.',
+            3: 'צווי מניעה נגד תעמולה אסורה הם בסמכות יו"ר ועדת הבחירות המרכזית.'
+          }
+        },
+
+        // --- TOPIC 4: רשות שופטת (7 questions - from Judiciary PPTX) ---
+        {
+          id: 'j1',
+          topic: 'judiciary',
+          concept: 'תפקידי הרשות השופטת',
+          forbiddenWords: ['שופטת', 'שופטים', 'בתי משפט'],
+          q: 'איזה מבין הבאים אינו אחד מארבעת תפקידי הרשות השופטת בישראל?',
+          options: [
+            'פרשנות חוקי הכנסת והתאמתם לנסיבות החיים.',
+            'הגנה על זכויות האדם והאזרח ושמירה על שלטון החוק והסדר הציבורי.',
+            'ביקורת לגבי החוקיות של פעולות השלטון (בעיקר הרשות המבצעת ולעיתים המחוקקת).',
+            'קביעת מדיניות חוץ וביטחון וחקיקת משנה.'
+          ],
+          correct: 3,
+          modelAnswer: 'תפקידי הערכאות השיפוטיות כוללים פרשנות חוקים והתאמתם למציאות, הגנה על זכויות האדם והאזרח, שמירה על שלטון החוק והסדר הציבורי וביקורת על חוקיות פעולות השלטון — ואילו קביעת מדיניות וחקיקת משנה שייכות לרשות המבצעת.',
+          distractors: {
+            0: 'פרשנות חוקי הכנסת והתאמתם לנסיבות החיים היא התפקיד הראשון של מערכת זו.',
+            1: 'הגנה על זכויות האדם והאזרח ושמירה על שלטון החוק הן תפקידי ליבה שלה.',
+            2: 'ביקורת על חוקיות פעולות הרשות המבצעת (ולעיתים המחוקקת) היא אחד מתפקידיה המרכזיים.'
+          }
+        },
+        {
+          id: 'j2',
+          topic: 'judiciary',
+          concept: 'בית משפט השלום',
+          forbiddenWords: ['השלום', 'שלום'],
+          q: 'אזרח תובע חברה על סכום של 1.8 מיליון ש"ח, ובמקביל מתברר תיק פלילי שהעונש עליו עד 5 שנות מאסר. לאיזו ערכאה במדרג בתי המשפט מופנים תיקים אלו?',
+          options: [
+            'בית המשפט העליון בירושלים.',
+            'בית משפט השלום (הנמצא בכ-30 ערים גדולות בישראל).',
+            'בית משפט מחוזי (הנמצא ב-6 ערים בלבד).',
+            'בית המשפט לעבודה.'
+          ],
+          correct: 1,
+          modelAnswer: 'הערכאה הבסיסית הפרוסה בכל עיר גדולה (כ-30 מוקדים), המוסמכת לדון בסכסוכים אזרחיים עד גובה 2.5 מיליון ש"ח ובעבירות פליליות שדינן עד 7 שנות מאסר.',
+          distractors: {
+            0: 'הערכאה העליונה בירושלים משמשת ערכאת ערעור ובג"ץ, לא ערכאה ראשונה לתביעות אלו.',
+            2: 'הערכאה המחוזית דנה בסכסוכים ובעבירות שמעבר לסמכות הערכאה הבסיסית (מעל 2.5 מיליון ש"ח או מעל 7 שנות מאסר) וכן בערעורים.',
+            3: 'בית הדין לעבודה הוא ערכאה ייעודית ליחסי עבודה בלבד.'
+          }
+        },
+        {
+          id: 'j3',
+          topic: 'judiciary',
+          concept: 'בית משפט מחוזי',
+          forbiddenWords: ['מחוזי', 'מחוזיים'],
+          q: 'איזה תיאור נכון לגבי בית המשפט המחוזי בישראל?',
+          options: [
+            'נמצא בכ-30 ערים ודן רק בעבירות שדינן עד 7 שנות מאסר.',
+            'נמצא ב-6 ערים (ירושלים, ת"א, חיפה, נצרת, באר שבע ולוד), דן בכל שאר הסכסוכים והעבירות, מהווה ערכאת ערעור ועוסק בנושאים אזרחיים, פליליים ולעיתים מנהליים.',
+            'נמצא בירושלים בלבד ומשמש גם כבג"ץ.',
+            'עוסק אך ורק בענייני תעבורה, נוער ומשפחה.'
+          ],
+          correct: 1,
+          modelAnswer: 'ערכאת הביניים הפועלת בשש ערים מרכזיות (ירושלים, תל אביב, חיפה, נצרת, באר שבע ולוד), המבררת תיקים אזרחיים ופליליים חמורים וגבוהים יותר, משמשת ערכאת ערעור ולעיתים דנה גם בעניינים מנהליים.',
+          distractors: {
+            0: 'זהו תיאור של בית משפט השלום, לא של ערכאת הביניים.',
+            2: 'זהו תיאור של בית המשפט העליון.',
+            3: 'תעבורה, נוער ומשפחה הם בתי משפט ייעודיים נוספים.'
+          }
+        },
+        {
+          id: 'j4',
+          topic: 'judiciary',
+          concept: 'בית המשפט העליון ובג"ץ',
+          forbiddenWords: ['העליון', 'עליון', 'בג"ץ'],
+          q: 'מהם תפקידיו ומיקומו של בית המשפט העליון בישראל?',
+          options: [
+            'נמצא ב-6 ערים ועוסק רק בתביעות כספיות מעל 2.5 מיליון ש"ח.',
+            'נמצא בירושלים, מהווה ערכאת ערעור על כל סוגי המשפט, משמש גם כבג"ץ ועוסק במשפט מנהלי וחוקתי.',
+            'נמצא בכל עיר גדולה ועוסק רק בעבירות פליליות.',
+            'תפקידו היחיד הוא לבחור את שרי הממשלה.'
+          ],
+          correct: 1,
+          modelAnswer: 'הערכאה השיפוטית הגבוהה ביותר השוכנת בירושלים; היא דנה בערעורים בכל תחומי המשפט, ומכהנת גם כבית משפט גבוה לצדק העוסק במשפט מנהלי וחוקתי מול רשויות השלטון.',
+          distractors: {
+            0: 'תיאור זה שייך לבית המשפט המחוזי.',
+            2: 'פריסה בכל עיר גדולה אופיינית לבית משפט השלום.',
+            3: 'בחירת שרים היא חלק מתהליך הקמת הממשלה ברשות המבצעת.'
+          }
+        },
+        {
+          id: 'j5',
+          topic: 'judiciary',
+          concept: 'בתי משפט נוספים (ייעודיים)',
+          forbiddenWords: ['נוספים', 'ייעודיים'],
+          q: 'מלבד שלוש הערכאות המרכזיות (שלום, מחוזי, עליון), אילו ארבעה בתי משפט נוספים קיימים בישראל לפי המצגת?',
+          options: [
+            'תעבורה, נוער, ענייני משפחה ועבודה.',
+            'תעבורה, תקציב, חוץ וביטחון.',
+            'נוער, שאילתות, בחירות וקואליציה.',
+            'ענייני משפחה, הכרזת העצמאות, ריבונות וגבולות.'
+          ],
+          correct: 0,
+          modelAnswer: 'לצד המדרג המרכזי פועלות ערכאות מתמחות בתחומים ספציפיים: תעבורה, נוער, ענייני משפחה ועבודה.',
+          distractors: {
+            1: 'תקציב, חוץ וביטחון הם תחומי מדיניות וועדות כנסת, לא ערכאות שיפוט.',
+            2: 'שאילתות וקואליציה שייכים לכנסת ולממשלה.',
+            3: 'אלו נושאי לימוד באזרחות, לא בתי משפט.'
+          }
+        },
+        {
+          id: 'j6',
+          topic: 'judiciary',
+          concept: 'משפט פלילי מול משפט אזרחי',
+          forbiddenWords: ['פלילי', 'אזרחי'],
+          q: 'מהו ההבדל המרכזי בין משפט פלילי לבין משפט אזרחי?',
+          options: [
+            'במשפט פלילי מדובר בסכסוך בין אדם לחברו ללא ענישה; במשפט אזרחי המדינה תובעת על הפרת הסדר הציבורי.',
+            'במשפט פלילי המדינה תובעת חשוד בעבירה המפרה את הסדר והביטחון הציבורי (והעונש הוא קנס או מאסר); במשפט אזרחי מדובר בסכסוך בין אדם לחברו ובד"כ אין ענישה אלא החזרת חוב, קיום הסכם או פיצוי.',
+            'שניהם מתנהלים רק מול הרשות המחוקקת.',
+            'בשניהם אין צד תובע ואין הכרעה של שופט.'
+          ],
+          correct: 1,
+          modelAnswer: 'הליך העוסק בהפרת הסדר והביטחון הציבורי מנוהל כשתביעת המדינה מופנית נגד הנאשם ועשויה להסתיים בקנס או מאסר; לעומתו, הליך הנוגע למחלוקת בין פרטים מסתיים לרוב בחיוב להשיב חוב, לקיים הסכם או לשלם פיצוי ללא ענישה.',
+          distractors: {
+            0: 'ההגדרות כאן הפוכות לחלוטין.',
+            2: 'דיון מול הרשות המחוקקת הוא משפט חוקתי, לא פלילי ולא אזרחי.',
+            3: 'בשני ההליכים יש צד תובע ובית המשפט מכריע.'
+          }
+        },
+        {
+          id: 'j7',
+          topic: 'judiciary',
+          concept: 'משפט מנהלי מול משפט חוקתי',
+          forbiddenWords: ['מנהלי', 'חוקתי'],
+          q: 'אזרח עותר לבית המשפט כדי לחייב משרד ממשלתי (רשות מבצעת) להימנע מפעולה מסוימת, ואזרח אחר עותר נגד חוק של הכנסת (רשות מחוקקת). מהו סוג המשפט בכל מקרה?',
+          options: [
+            'מול משרד ממשלתי — משפט חוקתי; מול הכנסת — משפט מנהלי.',
+            'מול משרד ממשלתי — משפט מנהלי; מול הכנסת — משפט חוקתי.',
+            'שני המקרים הם משפט פלילי.',
+            'שני המקרים הם משפט אזרחי.'
+          ],
+          correct: 1,
+          modelAnswer: 'בשני המקרים מדובר ביחס בין רשויות השלטון לאזרח המבקש לחייב את המדינה לבצע פעולה או להימנע ממנה: דיון מול אחד מגופי הרשות המבצעת שייך לתחום אחד, ודיון מול הרשות המחוקקת שייך לתחום השני.',
+          distractors: {
+            0: 'הסדר הפוך: הרשות המבצעת היא בתחום המנהלי, והרשות המחוקקת בתחום החוקתי.',
+            2: 'בהליך פלילי המדינה תובעת אדם על עבירה המפרה את הסדר הציבורי.',
+            3: 'בהליך אזרחי מדובר בסכסוך בין אדם לחברו, לא מול רשויות השלטון.'
+          }
+        },
+
+        // --- TOPIC 5: בחירות 2026 (7 questions - from Elections 2026 PDF) ---
+        {
+          id: 'e1',
+          topic: 'elections',
+          concept: 'חמשת התנאים לבחירות דמוקרטיות',
+          forbiddenWords: ['חשאיות', 'שוות', 'כלליות', 'מחזוריות', 'חופשיות'],
+          q: 'איזה מבין התנאים הבאים מבטיח כי כל בוחר מצביע בסתר ללא לחצים, ואיזה מבטיח כי בחירות מתקיימות בפרקי זמן קבועים בחוק?',
+          options: [
+            'חשאיות ומחזוריות.',
+            'כלליות ושוות.',
+            'חופשיות וארציות.',
+            'רשימתית ויחסית.'
+          ],
+          correct: 0,
+          modelAnswer: 'שניים מחמשת התנאים ההכרחיים לבחירות דמוקרטיות: אחד מגן על סודיות בחירתו של האזרח מפני הפעלת לחץ, והשני קובע כי האזרחים מממשים את ריבונותם אחת לתקופה מוגדרת בחוק.',
+          distractors: {
+            1: 'כלליות משמעה זכות לכל אזרח לבחור ולהיבחר, ושוות משמעה קול אחד ושווה לכל בוחר.',
+            2: 'חופשיות עוסקת בהתמודדות בין חלופות פוליטיות, וארצית היא מאפיין של שיטת הבחירות בישראל.',
+            3: 'רשימתית ויחסית הן מאפייני שיטת הבחירות לכנסת, לא חמשת התנאים הדמוקרטיים.'
+          }
+        },
+        {
+          id: 'e2',
+          topic: 'elections',
+          concept: 'אחוז החסימה',
+          forbiddenWords: ['אחוז החסימה', 'חסימה', '3.25'],
+          q: 'מהו שיעור אחוז החסימה בחוק הישראלי כיום, ממתי הוא בתוקף ומה תפקידו?',
+          options: [
+            '2% משנת 1949; נועד להגדיל את מספר המפלגות הקטנות בכנסת.',
+            '3.25% משנת 2014; משמש מנגנון למיתון היחסיות המגביל כניסת רשימות קטנות לכנסת.',
+            '5.5% משנת 1969; קובע את שיעור המעטפות הכפולות.',
+            '1% מהכנסת הראשונה; קובע את סדר המועמדים ברשימה.'
+          ],
+          correct: 1,
+          modelAnswer: 'דרישת סף בחוק של שיעור קולות כשרים מינימלי (שעודכנה ב-2014) שמפלגה חייבת לעבור כדי לזכות בייצוג בפרלמנט, במטרה למתן את השיטה היחסית ולהגביל פיצול יתר (בכנסת הראשונה כלל לא נקבע סף כזה).',
+          distractors: {
+            0: 'בכנסת הראשונה (האספה המכוננת) כלל לא נקבע סף כזה, והמטרה היא הגבלת כניסת רשימות קטנות ולא הגדלתן.',
+            2: '5.5% הוא שיעור המעטפות הכפולות, ו-1969 היא שנת חוק הבחירות לכנסת ושיא המערך (56 מנדטים).',
+            3: 'סדר המועמדים נקבע בפריימריז או בוועדות מפלגתיות, לא באמצעות סף הקולות.'
+          }
+        },
+        {
+          id: 'e3',
+          topic: 'elections',
+          concept: 'שיטת הבחירות לכנסת (ארצית, רשימתית, יחסית)',
+          forbiddenWords: ['ארצית', 'רשימתית', 'יחסית'],
+          q: 'כיצד מתבטאים שלושת מאפייני שיטת הבחירות לכנסת בישראל (לפי חוק הבחירות לכנסת, תשכ"ט-1969)?',
+          options: [
+            'כל שטח המדינה הוא אזור בחירה אחד; מצביעים לרשימת מועמדים (מפלגה); וחלוקת 120 המושבים נעשית ביחס ישר לקולות הכשרים של מפלגה שעברה את אחוז החסימה.',
+            'המדינה מחולקת ל-20 אזורי בחירה; מצביעים למועמד אישי; והמפלגה הגדולה זוכה בכל המושבים.',
+            'מצביעים רק דרך הרשתות החברתיות; וכל אזרח בוחר ישירות את ראש הממשלה.',
+            'חלוקת המושבים נקבעת באופן שווה בין 35 חברי ועדת הבחירות.'
+          ],
+          correct: 0,
+          modelAnswer: 'שיטה המוגדרת בחוק משנת 1969 וכוללת אזור בחירה אחד לכל המדינה, הצבעה למפלגה שסדר מועמדיה נקבע מראש בפריימריז או בוועדות, וחלוקת 120 המנדטים בהתאמה ישירה לשיעור הקולות של רשימות שעברו את הסף.',
+          distractors: {
+            1: '20 הן ועדות הבחירות האזוריות התפעוליות, אך לצורך חישוב התוצאות כל המדינה היא אזור אחד ואין הצבעה אישית.',
+            2: 'תעמולת הבחירות עברה לדיגיטל, אך מעשה ההצבעה נותר פיזי וחשאי בפתקי נייר בקלפי.',
+            3: '35 החברים הם מליאת ועדת הבחירות המרכזית, לא חלוקת מושבי הכנסת.'
+          }
+        },
+        {
+          id: 'e4',
+          topic: 'elections',
+          concept: 'יתרונות וחסרונות השיטה היחסית',
+          forbiddenWords: ['יחסית', 'יציבות', 'ייצוגיות'],
+          q: 'איזה צמד מציג נכונה יתרון אחד וחיסרון אחד של השיטה היחסית בישראל?',
+          options: [
+            'יתרון: קשר אישי חזק בין ח"כ לאזור מגורים; חיסרון: חוסר ייצוג למיעוטים.',
+            'יתרון: מתן ביטוי למגוון רחב של קבוצות ועמדות והדגשת האינטרס הלאומי; חיסרון: מפלגות קטנות עלולות להפוך ל"לשון המאזניים" וקושי בהשלמת קדנציה מלאה של 4 שנים.',
+            'יתרון: מפלגה אחת זוכה תמיד ב-61 מנדטים; חיסרון: אין צורך בפשרות.',
+            'יתרון: ביטול הצורך בקואליציה; חיסרון: העדפה אזורית גאוגרפית.'
+          ],
+          correct: 1,
+          modelAnswer: 'שיטה זו מעניקה פלורליזם וביטוי למגוון דעות, מעודדת דיאלוג ופשרות ושמה דגש על אינטרס כלל-ארצי, אך מנגד עלולה להקשות על השלמת כהונה מלאה, להחליש את המחויבות האישית לאזרח הבודד ולהעניק למפלגות קטנות כוח פוליטי מעבר לגודלן.',
+          distractors: {
+            0: 'המצב הפוך: היעדר מחויבות לאזור מגורים הוא חיסרון של השיטה, וביטוי רחב לקבוצות הוא יתרון.',
+            2: 'בפועל אף מפלגה בישראל מעולם לא השיגה 61 מנדטים (השיא היה 56 ב-1969).',
+            3: 'השיטה מחייבת הקמת קואליציה ומונעת העדפה אזורית.'
+          }
+        },
+        {
+          id: 'e5',
+          topic: 'elections',
+          concept: 'ועדת הבחירות המרכזית',
+          forbiddenWords: ['ועדת הבחירות', 'הוועדה המרכזית'],
+          q: 'מה נכון לגבי מבנה ועדת הבחירות המרכזית וסמכויותיה בחוק?',
+          options: [
+            'בראשה עומד ראש הממשלה, מליאתה מונה 120 חברים והתוצאות מתפרסמות תוך 3 חודשים.',
+            'בראשה עומד שופט בית המשפט העליון מכהן (שנבחר ע"י שופטי העליון), מליאתה מונה 35 נציגי סיעות, והיא מחשבת מנדטים בשיטת באדר-עופר ומפרסמת תוצאות רשמיות תוך 8 ימים.',
+            'היא מורכבת ממתנדבים בלבד ואינה מוסמכת לפסול רשימות או לפקח על תעמולה.',
+            'היא אחראית רק על הדפסת פתקים, בעוד משרד הפנים מפרסם את התוצאות.'
+          ],
+          correct: 1,
+          modelAnswer: 'הגוף הממלכתי האחראי לניהול ההליך הדמוקרטי כולל יו"ר מקרב שופטי הערכאה העליונה המכהנים, מטה מקצועי ניטרלי ומליאה פוליטית מאוזנת של 35 נציגי סיעות; בסמכותו לאשר/לפסול רשימות (סעיף 7א), להוציא צווי מניעה לתעמולה אסורה ולפרסם תוצאות רשמיות בתוך 8 ימים.',
+          distractors: {
+            0: 'היו"ר הוא שופט עליון מכהן (לא ראש הממשלה), המליאה מונה 35 חברים ופרסום התוצאות הוא תוך 8 ימים (3 חודשים הוא מועד סגירת פנקס הבוחרים).',
+            2: 'יש לה מטה קבוע של עובדי מדינה ניטרליים וסמכויות חוקיות רחבות לפסילת רשימות ופיקוח על תעמולה.',
+            3: 'לגוף זה יש סמכות בלעדית לבדוק פרוטוקולים, לחשב מנדטים ולפרסם תוצאות רשמיות.'
+          }
+        },
+        {
+          id: 'e6',
+          topic: 'elections',
+          concept: 'פנקס הבוחרים וגיל ההצבעה',
+          forbiddenWords: ['פנקס', 'הבוחרים'],
+          q: 'נער יחגוג יום הולדת 18 לפי התאריך העברי ביום הבחירות עצמו (אך לפי התאריך הלועזי רק שבוע לאחר מכן). האם יוכל להצביע, ומתי נסגר פנקס הבוחרים?',
+          options: [
+            'לא יוכל להצביע כי קובע רק התאריך הלועזי; הפנקס נסגר 8 ימים לפני הבחירות.',
+            'כן, כי גיל 18 נקבע לפי התאריך העברי או הלועזי — מה שבא קודם ביום הבחירות (בתנאי שנרשם), והפנקס נסגר 3 חודשים לפני הבחירות.',
+            'כן, כי גיל ההצבעה בישראל הורד לגיל 16; הפנקס נסגר ביום הבחירות.',
+            'לא יוכל להצביע כי לא רושמים בפנקס מי שטרם מלאו לו 18 בעת סגירת הפנקס.'
+          ],
+          correct: 1,
+          modelAnswer: 'רשימת הזכאים להצביע נחתמת 3 חודשים מראש לאימות נתונים ומניעת זיופים, וכוללת גם את מי שיגיע לגיל 18 ביום הבחירות עצמו לפי הלוח העברי או הלועזי — לפי המוקדם מביניהם.',
+          distractors: {
+            0: 'קובע המוקדם מבין העברי והלועזי, ו-8 ימים הוא מועד פרסום התוצאות ולא סגירת הרשימה.',
+            2: 'הדין הקיים בישראל הוא גיל 18 (הורדה ל-16 היא שאלת דילמה בלבד), והרשימה נסגרת 3 חודשים מראש.',
+            3: 'רושמים מראש גם את מי שטרם מלאו לו 18 בעת הסגירה אך יחגוג 18 ביום הבחירות.'
+          }
+        },
+        {
+          id: 'e7',
+          topic: 'elections',
+          concept: 'מעטפות כפולות והצבעה מחו"ל',
+          forbiddenWords: ['מעטפות כפולות', 'מעטפה כפולה', 'כפולות'],
+          q: 'כיצד פועל מנגנון המעטפות הכפולות (כ-5.5% מהקולות), ומהו הדין הקיים לגבי הצבעת אזרחים השוהים בחו"ל?',
+          options: [
+            'המעטפה הפנימית האנונימית מוכנסת לחיצונית עם פרטי הזיהוי, ולאחר אימות למניעת הצבעה כפולה הפנימית מופרדת ונספרת בעילום שם; בחו"ל אין הצבעה לאזרחים פרטיים למעט נציגים רשמיים של המדינה.',
+            'סופרים את המעטפה החיצונית יחד עם שם הבוחר כדי לחסוך זמן; וכל אזרח ישראלי בחו"ל רשאי להצביע בשגרירות.',
+            'המנגנון מיועד רק לאזרחים פרטיים שטסו לחו"ל ביום הבחירות.',
+            'מעטפות אלו נספרות בקלפי המקורית ללא העברה לוועדת הבחירות המרכזית.'
+          ],
+          correct: 0,
+          modelAnswer: 'שיטת הצבעה לקלפיות מיוחדות (חיילים, מאושפזים, מוגבלי ניידות, אסירים) המשלבת אימות זהות חיצוני למניעת זיוף עם הפרדת המעטפה הפנימית לשמירת חשאיות; בנוסף, ישראל מאפשרת הצבעה מחוץ לגבולותיה רק לנציגים רשמיים של המדינה ולא לאזרחים פרטיים.',
+          distractors: {
+            1: 'המעטפה הפנימית מופרדת לפני הספירה כדי לשמור על חשאיות מלאה, ואזרחים פרטיים בחו"ל אינם יכולים להצביע בשגרירות.',
+            2: 'המנגנון מיועד לקלפיות מיוחדות (כגון חיילים, מאושפזים, אסירים ומוגבלי ניידות), לא לתיירים בחו"ל.',
+            3: 'המעטפות החיצוניות מועברות לבדיקה מול פנקס הבוחרים בוועדת הבחירות המרכזית.'
+          }
+        }
+      ];
+
+      // ============================================================
+      // 2. FIND THE ERROR IN REASONING (12 exercises — incl. 4 from presentations)
+      // ============================================================
+      const ERROR_EXERCISES = [
+        {
+          id: 'err1',
+          topic: 'foundations',
+          question: 'מדוע מדינה חייבת ריבונות כדי להתקיים?',
+          givenAnswer: 'נכון — ריבונות היא אחד מארבעת היסודות ההכרחיים.',
+          flawedReasoning: 'ריבונות פירושה שכל מדינות העולם והאו"ם מכירים בכך שהמדינה עצמאית וחותמים איתה על הסכמי שלום.',
+          choices: [
+            'בלבול בין ריבונות לבין הכרה בין-לאומית.',
+            'בלבול בין ריבונות לבין יסוד השטח (טריטוריה).',
+            'אין טעות — זוהי בדיוק הגדרת הריבונות.'
+          ],
+          correctChoice: 0,
+          explanation: 'הנימוק הגדיר "הכרה בין-לאומית" (יחס מדינות אחרות) במקום "ריבונות" (עצמאות המדינה לנהל את ענייני הפנים והחוץ שלה ללא התערבות זרה).',
+          correctedReasoning: 'עצמאותה של המדינה לנהל את ענייני הפנים והחוץ שלה באופן בלעדי וללא התערבות זרה היא אחד מארבעת תנאי היסוד ההכרחיים לקיומה.'
+        },
+        {
+          id: 'err2',
+          topic: 'foundations',
+          question: 'איזו שיטת אזרחות מעניקה אזרחות לילד שנולד בישראל להורים שאינם אזרחים, רק מפני שנולד בשטח המדינה?',
+          givenAnswer: 'דין הדם.',
+          flawedReasoning: 'זוהי שיטת דין הדם, משום שהמדינה מעניקה אזרחות לכל מי שנולד על אדמתה ובגבולותיה.',
+          choices: [
+            'הנימוק תקף רק לדיפלומטים ועובדים זרים.',
+            'בלבול בין דין הדם (אזרחות ההורים) לבין דין הקרקע (מקום הלידה).',
+            'השיטה תלויה בסמלי המדינה ולא במקום הלידה.'
+          ],
+          correctChoice: 1,
+          explanation: 'הענקת אזרחות לפי מקום הלידה היא "דין הקרקע", ואילו "דין הדם" נקבע לפי אזרחות ההורים.',
+          correctedReasoning: 'הענקת אזרחות על פי מקום הלידה הגאוגרפי היא שיטת דין הקרקע (בניגוד לשיטה הנקבעת לפי אזרחות ההורים).'
+        },
+        {
+          id: 'err3',
+          topic: 'foundations',
+          question: 'מה מעמדו של סטודנט זר השוהה בישראל ברישיון זמני?',
+          givenAnswer: 'תושב שאינו אזרח.',
+          flawedReasoning: 'מכיוון שאינו אזרח, הוא פטור מחובת הציות לחוקי המדינה, אך מותר לו להצביע בבחירות לכנסת.',
+          choices: [
+            'טעות כפולה: הוא דווקא חייב בציות לחוק, ואינו רשאי לבחור או להיבחר לכנסת.',
+            'הטעות היא שהוא נחשב אזרח מלא מרגע שנכנס לשטח המדינה.',
+            'אין טעות — רק אזרחים חייבים לציית לחוק.'
+          ],
+          correctChoice: 0,
+          explanation: 'תושב שאינו אזרח (כגון עובד זר, דיפלומט או סטודנט ברישיון זמני) חייב בציות לחוקי המדינה, ואינו יכול לבחור או להיבחר לכנסת.',
+          correctedReasoning: 'אדם הגר במדינה ברישיון זמני ללא מעמד אזרחות מלא חייב בציות לחוקי המדינה, אך אינו רשאי לבחור או להיבחר לפרלמנט.'
+        },
+        {
+          id: 'err4',
+          topic: 'declaration',
+          question: 'איזו הצדקה בהכרזת העצמאות נשענת על החלטת האו"ם מכ"ט בנובמבר 1947?',
+          givenAnswer: 'ההצדקה ההיסטורית.',
+          flawedReasoning: 'החלטת האו"ם מ-1947 התרחשה בהיסטוריה של המאה ה-20, ולכן היא מהווה את ההצדקה ההיסטורית של העם היהודי.',
+          choices: [
+            'זו אינה ההצדקה ההיסטורית אלא ההצדקה המשפטית הבין-לאומית.',
+            'זו ההצדקה המוסרית בגלל אסון השואה.',
+            'זו ההצדקה הטבעית כי כל עם זקוק להחלטת או"ם.'
+          ],
+          correctChoice: 0,
+          explanation: 'החלטת האו"ם מכ"ט בנובמבר 1947 (תכנית החלוקה) היא ההצדקה המשפטית הבין-לאומית; ההצדקה ההיסטורית נשענת על התנ"ך, הגירוש והשאיפה לשוב לארץ.',
+          correctedReasoning: 'החלטת האו"ם מכ"ט בנובמבר 1947 בדבר חלוקת הארץ לשתי מדינות מבססת את ההצדקה המשפטית הבין-לאומית להקמת המדינה.'
+        },
+        {
+          id: 'err5',
+          topic: 'declaration',
+          question: 'איזה אופי של המדינה מתבטא בהבטחה לשוויון זכויות חברתי ומדיני גמור לכל אזרחיה?',
+          givenAnswer: 'האופי היהודי של המדינה.',
+          flawedReasoning: 'ההבטחה לשוויון זכויות בלי הבדל דת, גזע ומין ושמירה על המקומות הקדושים של כל הדתות מבטאת את האופי היהודי בפסקאות 11–13.',
+          choices: [
+            'בלבול בין אופי דמוקרטי (שוויון וחירות) לבין אופי יהודי (שם המדינה, עלייה חופשית וקיבוץ גלויות).',
+            'הסעיף מופיע בפסקאות 1–10 ולא ב-11–13.',
+            'הבטחה זו מופנית רק ליהודי התפוצות.'
+          ],
+          correctChoice: 0,
+          explanation: 'שוויון זכויות גמור ללא הבדל דת, גזע ומין ושמירה על המקומות הקדושים מבטאים את האופי הדמוקרטי של המדינה, לא את האופי היהודי.',
+          correctedReasoning: 'התחייבות המדינה לשוויון זכויות מלא לכל אזרחיה ללא אפליה ולשמירה על מקומות קדושים לכל הדתות מבטאת את אופייה הדמוקרטי.'
+        },
+        {
+          id: 'err6',
+          topic: 'knesset',
+          question: 'היכן מתבצע דיון מעמיק וניסוח של הצעת חוק לאחר קריאה טרומית וראשונה, כולל זימון מומחים?',
+          givenAnswer: 'במליאת הכנסת.',
+          flawedReasoning: 'הדיון המעמיק, זימון המומחים ואישור חקיקת המשנה מתקיימים במליאת הכנסת הסגורה לציבור.',
+          choices: [
+            'בלבול בין מליאת הכנסת לבין ועדות הכנסת (המליאה גלויה ובה כל 120 הח"כים; ניסוח הצעות חוק, זימון מומחים ואישור חקיקת משנה נעשים בוועדות).',
+            'הטעות היא שרק הממשלה מנסחת הצעות חוק.',
+            'אין טעות — המליאה אכן סגורה לציבור.'
+          ],
+          correctChoice: 0,
+          explanation: 'מליאת הכנסת היא גלויה וכוללת את כל 120 הח"כים (שאילתות, הצעות לסדר היום, הצבעות חוקים, אי-אמון ותקציב). ניסוח חוקים, זימון מומחים, דיונים סגורים חלקית ואישור חקיקת משנה מתבצעים בוועדות הכנסת.',
+          correctedReasoning: 'דיון מקצועי וניסוח של הצעות חוק לאחר קריאה טרומית וראשונה, זימון מומחים ואישור תקנות ממשלה מתבצעים בוועדות הכנסת (הפועלות בייצוג יחסי וחלקן סגורות לציבור).'
+        },
+        {
+          id: 'err7',
+          topic: 'knesset',
+          question: 'האם מותר למנות לתפקיד שר אדם שאינו חבר כנסת, והאם מותר למנות אותו לסגן שר?',
+          givenAnswer: 'מותר למנות אותו לסגן שר, אך אסור למנות אותו לשר.',
+          flawedReasoning: 'כל השרים חייבים להיות חברי כנסת, ואילו סגני שרים יכולים להיות אנשי מקצוע מבחוץ שאינם חברי כנסת.',
+          choices: [
+            'הכלל הפוך: ראש הממשלה וסגני שרים חייבים להיות ח"כים, ואילו שרים (אף שרובם ח"כים) אינם חייבים.',
+            'גם ראש הממשלה אינו חייב להיות ח"כ.',
+            'אף אחד בממשלה אינו רשאי להיות ח"כ.'
+          ],
+          correctChoice: 0,
+          explanation: 'בדיוק הפוך! ראש הממשלה וסגני השרים חייבים להיות חברי כנסת, ואילו שרים יכולים להתמנות גם אם אינם ח"כים.',
+          correctedReasoning: 'על פי כללי הממשלה בישראל, ראש הממשלה וסגני השרים חייבים להיות חברי כנסת, בעוד ששרים רגילים אינם מחויבים בכך.'
+        },
+        {
+          id: 'err8',
+          topic: 'knesset',
+          question: 'שר הוציא תקנה (חקיקת משנה) הסותרת חוק ראשי של הכנסת כדי לייעל את עבודת משרדו. האם התקנה תקפה?',
+          givenAnswer: 'כן, מכוח סמכות הממשלה.',
+          flawedReasoning: 'חקיקת משנה נועדה לחלוקת עומס והתמחות מקצועית, ולכן תקנה של שר יכולה לשנות או לסתור חוק ראשי של הכנסת ללא פיקוח.',
+          choices: [
+            'טעות: אסור לחקיקת משנה לסתור חקיקה ראשית, והיא כפופה לפיקוח ועדות הכנסת.',
+            'טעות: לממשלה אין כלל סמכות להתקין תקנות.',
+            'אין טעות — תקנה של שר גוברת על חוק של הכנסת.'
+          ],
+          correctChoice: 0,
+          explanation: 'חקיקת משנה (צווים, תקנות, חוקי עזר) מפרטת כיצד לבצע חוק ראשי, אך לעולם אסור שתסתור חקיקה ראשית והיא נתונה לפיקוח ועדות הכנסת.',
+          correctedReasoning: 'תקנות הממשלה נועדו לפרט ביצוע של חוק ראשי בשל עומס והתמחות מקצועית, אך הן כפופות לפיקוח ועדות הכנסת ואסור להן לסתור חוק ראשי.'
+        },
+        // --- 2 exercises from Judiciary PPTX ---
+        {
+          id: 'err9',
+          topic: 'judiciary',
+          question: 'שכן תובע את שכנו בבית המשפט בגין נזק כספי של 100,000 ש"ח. איזה סוג משפט מתנהל כאן ומה עשוי לפסוק השופט?',
+          givenAnswer: 'משפט פלילי.',
+          flawedReasoning: 'מדובר במשפט פלילי שבו המדינה תובעת את השכן, ובית המשפט יגזור עליו עונש מאסר על הפרת הסדר הציבורי.',
+          choices: [
+            'בלבול בין משפט אזרחי (סכסוך בין אדם לחברו, ללא ענישה — פיצוי/החזרת חוב/קיום הסכם) לבין משפט פלילי.',
+            'מדובר במשפט חוקתי מול הכנסת.',
+            'תביעה של 100,000 ש"ח נידונה רק בבית המשפט העליון.'
+          ],
+          correctChoice: 0,
+          explanation: 'סכסוך בין אדם לחברו על נזק כספי הוא משפט אזרחי (אחד הצדדים תובע את חברו, ובד"כ אין ענישה אלא תשלום פיצוי, החזרת חוב או קיום הסכם), ולא משפט פלילי.',
+          correctedReasoning: 'סכסוך כספי בין שני פרטים שייך לתחום המשפט האזרחי (בבית משפט השלום, כי הסכום עד 2.5 מיליון ש"ח), שבו צד אחד תובע את חברו ובית המשפט מחייב פיצוי, החזרת חוב או קיום הסכם.'
+        },
+        {
+          id: 'err10',
+          topic: 'judiciary',
+          question: 'אזרח פונה לבית המשפט בבקשה לבטל חוק שחוקקה הכנסת בטענה שהוא פוגע בזכויותיו. איזה סוג משפט זה?',
+          givenAnswer: 'משפט מנהלי.',
+          flawedReasoning: 'מכיוון שהאזרח מתמודד מול רשות שלטונית במדינה, כל דיון מול הכנסת נקרא משפט מנהלי.',
+          choices: [
+            'בלבול בין משפט מנהלי (דיון מול גוף של הרשות המבצעת) לבין משפט חוקתי (דיון מול הרשות המחוקקת).',
+            'דיון מול הכנסת הוא משפט פלילי.',
+            'בית המשפט אינו מוסמך כלל לבקר פעולות שלטון.'
+          ],
+          correctChoice: 0,
+          explanation: 'על פי מצגת הרשות השופטת: דיון של אזרח מול אחד מגופי הרשות המבצעת הוא משפט מנהלי, ואילו דיון מול הרשות המחוקקת (הכנסת) הוא משפט חוקתי.',
+          correctedReasoning: 'כאשר אזרח פונה לבית המשפט בדיון מול הרשות המחוקקת מדובר במשפט חוקתי (ואילו דיון מול גופי הרשות המבצעת הוא משפט מנהלי).'
+        },
+        // --- 2 exercises from Elections 2026 PDF ---
+        {
+          id: 'err11',
+          topic: 'elections',
+          question: 'כיצד מבטיחות המעטפות הכפולות את טוהר הבחירות ואת חשאיות ההצבעה?',
+          givenAnswer: 'באמצעות רישום שם הבוחר על המעטפה הפנימית.',
+          flawedReasoning: 'כדי למנוע הצבעה כפולה, רושמים את פרטי הבוחר על המעטפה הפנימית וכך יודעים בזמן ספירת הקולות למי הצביע כל חייל או מאושפז.',
+          choices: [
+            'טעות הפוכה: פרטי הזיהוי נמצאים רק על המעטפה החיצונית; לאחר אימות מול פנקס הבוחרים, המעטפה הפנימית האנונימית מופרדת ונספרת בעילום שם מלא.',
+            'מעטפות כפולות מיועדות רק לישראלים הגרים בחו"ל.',
+            'אין צורך בחשאיות בקלפיות מיוחדות.'
+          ],
+          correctChoice: 0,
+          explanation: 'רישום פרטים על המעטפה הפנימית היה פוגע בעקרון החשאיות! פרטי הבוחר נמצאים אך ורק על המעטפה החיצונית, ולאחר האימות בוועדת הבחירות המרכזית מפרידים את המעטפה הפנימית האנונימית לספירה.',
+          correctedReasoning: 'במנגנון המעטפות הכפולות המעטפה הפנימית היא אנונימית ומוכנסת למעטפה חיצונית עם פרטי הזיהוי; רק לאחר אימות מול פנקס הבוחרים מופרדת הפנימית ונספרת בעילום שם מלא.'
+        },
+        {
+          id: 'err12',
+          topic: 'elections',
+          question: 'מי עומד בראש ועדת הבחירות המרכזית, וכיצד נפתר מצב שבו מפלגה אינה מגיעה ל-61 מנדטים?',
+          givenAnswer: 'שר הפנים עומד בראש הוועדה, והמפלגה הגדולה מקימה ממשלה לבדה.',
+          flawedReasoning: 'בראש ועדת הבחירות המרכזית עומד שר הפנים, ולאחר פרסום התוצאות תוך 3 חודשים המפלגה שקיבלה הכי הרבה קולות מקימה ממשלה בלי צורך ב-61 ח"כים.',
+          choices: [
+            'שלוש טעויות: היו"ר הוא שופט בית המשפט העליון מכהן, התוצאות מתפרסמות תוך 8 ימים, ולהקמת ממשלה נדרש אמון של לפחות 61 ח"כים (לרוב דרך קואליציה).',
+            'רק טעות אחת: התוצאות מתפרסמות תוך 21 יום.',
+            'אין טעות — המפלגה הגדולה ביותר זוכה תמיד ביותר מ-61 מנדטים.'
+          ],
+          correctChoice: 0,
+          explanation: 'בראש הוועדה עומד שופט עליון מכהן (שנבחר ע"י שופטי העליון), תוצאות רשמיות מתפרסמות תוך 8 ימים (3 חודשים הם סגירת פנקס הבוחרים), ואף מפלגה לא השיגה 61 מנדטים — לכן הנשיא נועץ עם הסיעות ומטיל הרכבת ממשלה הזקוקה לאמון 61 ח"כים.',
+          correctedReasoning: 'בראש ועדת הבחירות המרכזית עומד שופט עליון מכהן והיא מפרסמת תוצאות רשמיות תוך 8 ימים; לאחר מכן הנשיא נועץ בסיעות, מטיל את הרכבת הממשלה, ורק לאחר משא ומתן קואליציוני וקבלת אמון של לפחות 61 ח"כים מוקמת הממשלה.'
+        }
+      ];
+
+      // ============================================================
+      // 3. UNSEEN PASSAGES (Part A - 50 pts, 2 of 3 questions style)
+      // ============================================================
+      const PASSAGES = [
+        {
+          id: 'p1',
+          title: 'קטע 1: ריבונות, הכרה בין-לאומית וסמלים',
+          badge: 'יסודות המדינה והכרזת העצמאות',
+          paragraphs: [
+            'בעולם המודרני קיימים אזורים שבהם מתקיימים חיי מדינה מלאים, אך מעמדם הבין-לאומי שנוי במחלוקת. כך למשל, לטאיוואן יש שטח מוגדר, מיליוני תושבים הקשורים אליה בקביעות, מוסדות שלטון נבחרים וניהול עצמאי של ענייני הפנים והחוץ שלה; עם זאת, רק מדינות מעטות בעולם מכירות בה באופן רשמי כמדינה עצמאית. מנגד, דרום סודן זכתה בשנת הקמתה להכרה בין-לאומית רחבה ומהירה מצד רוב מדינות העולם והתקבלה לאו"ם, אף שהתמודדה עם אתגרים פנימיים קשים בניהול השלטון והסדר בשטחה.',
+            'מדינות צעירות מדגישות את עצמאותן לא רק באמצעות מוסדות שלטון וגבולות, אלא גם באמצעות דגל, סמל והמנון רשמיים. גם במדינת ישראל, המסמך הרשמי וההצהרתי הראשון שלה — הכרזת העצמאות — קבע את שמה, נימק את זכות הקמתה וחיבר בין הזהות היהודית-היסטורית של העם לבין המחויבות הדמוקרטית לשוויון ולחירות לכלל האזרחים.'
+          ],
+          questions: [
+            {
+              id: 'p1q1',
+              prompt: 'שאלה א\': הסבירו על פי הקטע והחומר הנלמד את ההבדל בין יסוד הריבונות לבין הכרה בין-לאומית, והדגימו באמצעות טאיוואן ודרום סודן (זכרו: בהגדרת מושג אין להשתמש במושג עצמו).',
+              checklist: [
+                'הגדרת ארבעת היסודות ההכרחיים למדינה (שטח, אוכלוסייה, שלטון ועצמאות/ריבונות).',
+                'הגדרת ריבונות בלי להשתמש במילה "ריבונות": עצמאות המדינה בניהול ענייני פנים וחוץ ללא התערבות זרה.',
+                'הגדרת הכרה בין-לאומית בלי להשתמש במילה "הכרה": אישור/הסכמה של מדינות אחרות לכך שהמדינה עצמאית (ואינה אחד מארבעת תנאי היסוד הפנימיים).',
+                'קישור מדויק לדוגמת טאיוואן: מקיימת את ארבעת היסודות כולל ניהול עצמאי בפועל, אך זוכה להכרה מועטה מצד מדינות אחרות.',
+                'קישור מדויק לדוגמת דרום סודן: זכתה לאישור בין-לאומי רחב ולקבלה לאו"ם, למרות קשיים פנימיים בשלטון ובסדר.'
+              ],
+              modelAnswer: 'כדי שמסגרת חברתית תיחשב למדינה נדרשים ארבעה תנאים הכרחיים: שטח מוגדר בגבולות, אוכלוסייה קבועה, מוסדות שלטון ועצמאות מלאה בניהול ענייני הפנים והחוץ ללא התערבות זרה. לעומת זאת, אישורן של מדינות אחרות בעולם לכך שמסגרת זו היא עצמאית (הכרה בין-לאומית) הוא היבט חיצוני המשפיע על יחסי החוץ אך אינו מחליף את ארבעת התנאים הפנימיים. מהקטע עולה כי טאיוואן מקיימת את ארבעת היסודות בפועל — כולל ניהול עצמאי של ענייניה — אף שרק מדינות מעטות מאשרות את מעמדה; ואילו דרום סודן זכתה לתמיכה רחבה של מדינות העולם והאו"ם אף שהתקשתה בניהול השלטון והסדר הפנימי.'
+            },
+            {
+              id: 'p1q2',
+              prompt: 'שאלה ב\': הסבירו כיצד סמלי מדינת ישראל מחזקים את עצמאותה, וקשרו אותם אל המאפיינים שנקבעו בהכרזת העצמאות.',
+              checklist: [
+                'ציון שלושת הסמלים ומשמעותם: דגל (צבעי הטלית), סמל המדינה (מנורת 7 קנים מבית המקדש + ענפי זית), המנון ("התקווה" — תקווה למדינה עצמאית לעם היהודי).',
+                'הסבר כיצד הסמלים מחזקים את עצמאות המדינה (ריבונותה) ואת זהותה הלאומית.',
+                'קישור להכרזת העצמאות כמסמך הרשמי וההצהרתי הראשון של המדינה.',
+                'ציון האופי היהודי בהכרזה (שם המדינה ישראל, מדינה יהודית, קשר עם התפוצות דרך עלייה חופשית וקיבוץ גלויות) וההצדקה ההיסטורית.',
+                'ציון האיזון עם האופי הדמוקרטי בהכרזה (שוויון זכויות חברתי ומדיני גמור וחירות לכלל האזרחים והתושבים).'
+              ],
+              modelAnswer: 'עצמאותה של המדינה מתחזקת באמצעות ביטויים רשמיים המבטאים את זהותה: הדגל המבוסס על צבעי הטלית, סמל המדינה המשלב את מנורת שבעת הקנים מבית המקדש עם ענפי זית, וההמנון "התקווה" המבטא שאיפה למדינה עצמאית לעם היהודי. ביטויים אלו מתקשרים ישירות להכרזת העצמאות — המסמך הרשמי וההצהרתי הראשון של ישראל — אשר קבע את שם המדינה, הדגיש את הקשר ההיסטורי והאופי היהודי (עלייה חופשית וקיבוץ גלויות), ולצד זאת התחייב לאופי דמוקרטי של שוויון זכויות גמור וחירות דת, מצפון, לשון, חינוך ותרבות לכלל האזרחים.'
+            }
+          ]
+        },
+        {
+          id: 'p2',
+          title: 'קטע 2: בחירות 2026, טוהר הבחירות ואיזון בין רשויות',
+          badge: 'בחירות 2026, כנסת ורשות שופטת',
+          paragraphs: [
+            'לקראת הבחירות לכנסת ה-26 נערכת ועדת הבחירות המרכזית להפעלת כ-12.5 אלף קלפיות ברחבי הארץ, ובהן גם קלפיות מיוחדות בבתי חולים, בתי אבות, מוסדות כליאה ומקלטים. כשלושה חודשים לפני יום הבחירות נסגר פנקס הבוחרים כדי לאפשר אימות נתונים ומניעת זיופים. ביום השבתון עצמו מצביעים האזרחים בקלפי באופן פיזי וחשאי בפתקי נייר, ושיעור של כ-5.5% מכלל הקולות מגיע באמצעות מעטפות כפולות.',
+            'אזרח שהתגורר בחו"ל במהלך יום הבחירות עתר לבית המשפט בטענה כי יש לחייב את המדינה לאפשר לו להצביע בקלפי בשגרירות, אף שאינו נציג רשמי של המדינה. במקביל, לאחר פרסום התוצאות הרשמיות בתוך 8 ימים, נפתח שלב ההתייעצויות אצל הנשיא כדי להקים ממשלה שתזכה לאמון הכנסת.'
+          ],
+          questions: [
+            {
+              id: 'p2q1',
+              prompt: 'שאלה א\': ציינו והסבירו אילו ערכים או עקרונות דמוקרטיים באים לידי ביטוי בסגירת פנקס הבוחרים 3 חודשים מראש ובשימוש במעטפות כפולות.',
+              checklist: [
+                'הסבר סגירת פנקס הבוחרים (3 חודשים לפני הבחירות) כהתנגשות ערכים: מניעת זיופים וניהול בחירות תקינות מול מימוש זכות היסוד להצביע.',
+                'אזכור של מי זכאי להופיע בפנקס (גיל 18 עברי או לועזי — המוקדם מביניהם ביום הבחירות).',
+                'הסבר מנגנון המעטפות הכפולות: מעטפה פנימית אנונימית בתוך מעטפה חיצונית עם פרטי זיהוי.',
+                'קישור לעקרונות הדמוקרטיים: מימוש זכות ההצבעה (כלליות ונגישות לחיילים/מאושפזים/מוגבלי ניידות) לצד שמירה על טוהר הבחירות (אימות נגד הצבעה כפולה) וחשאיות (הפרדת הפנימית לפני הספירה).'
+              ],
+              modelAnswer: 'סגירת רשימת הזכאים להצביע שלושה חודשים לפני יום הבחירות מבטאת התנגשות בין שני ערכים חשובים: הצורך באימות נתונים, היערכות לוגיסטית ומניעת זיופים לבין מימוש זכות היסוד של כל אזרח מגיל 18 (עברי או לועזי) להצביע. מנגנון המעטפות הכפולות בקלפיות המיוחדות מאזן אף הוא בין עקרונות הבחירות הדמוקרטיות: הוא מאפשר לחיילים, מאושפזים ומוגבלי ניידות לממש את זכותם הכללית להצביע, ובמקביל שומר על טוהר הבחירות (באמצעות בדיקת המעטפה החיצונית מול הפנקס למניעת הצבעה כפולה) ועל חשאיות מלאה (באמצעות הפרדת המעטפה הפנימית האנונימית לפני הספירה).'
+            },
+            {
+              id: 'p2q2',
+              prompt: 'שאלה ב\': מהו הדין הקיים בישראל לגבי הצבעת אזרחים בחו"ל, ואיזה סוג משפט (מנהלי, חוקתי, אזרחי או פלילי) מתקיים כאשר אזרח פונה לבית המשפט מול פעולת רשות שלטונית?',
+              checklist: [
+                'ציון הדין הקיים: ישראל אינה מאפשרת הצבעה בקלפיות בחו"ל לאזרחים פרטיים, למעט נציגים רשמיים של המדינה.',
+                'זיהוי סוג המשפט מול רשויות השלטון: האזרח מבקש לחייב את המדינה לבצע או להימנע מפעולה.',
+                'הבחנה מדויקת: דיון מול אחד מגופי הרשות המבצעת הוא משפט מנהלי; דיון מול הרשות המחוקקת (חוק של הכנסת) הוא משפט חוקתי.',
+                'ציון בית המשפט העליון (המשמש גם כבג"ץ) כערכאה העוסקת במשפט מנהלי וחוקתי.'
+              ],
+              modelAnswer: 'לפי הדין הקיים בישראל, אזרחים פרטיים השוהים בחו"ל אינם יכולים להצביע בקלפיות בחו"ל, והזכות לכך שמורה לנציגים רשמיים של המדינה בלבד. כאשר אזרח פונה לבית המשפט כדי לחייב את המדינה לבצע פעולה או להימנע ממנה, מדובר במשפט העוסק ביחס בין רשויות השלטון לאזרח: אם העתירה מופנית מול אחד מגופי הרשות המבצעת זהו משפט מנהלי, ואם היא מופנית מול הרשות המחוקקת (הכנסת) זהו משפט חוקתי — תחומים שבהם עוסק בית המשפט העליון (המשמש גם כבג"ץ).'
+            }
+          ]
+        }
+      ];
+
+      // ============================================================
+      // STATE MANAGEMENT & LOCALSTORAGE
+      // ============================================================
+      function createDefaultState() {
+        return {
+          activeTab: 'simulator',
+          activeFilter: 'all',
+          currentQuestionId: QUESTIONS[0].id,
+          answeredCount: 0,
+          streak: 0,
+          bestStreak: 0,
+          // Per-question stats: { attempts, correct, lastCorrect }
+          questionStats: {},
+          // Mistake box: { [qId]: { streak: 0|1, cooldown: number } }
+          mistakeBox: {},
+          // Find-the-error state: { currentIndex, completed: { [errId]: true } }
+          errorMode: {
+            currentIndex: 0,
+            completed: {}
+          },
+          // Unseen passage state: { activePassageId, answers: { [qId]: string }, checks: { [qId]: boolean[] } }
+          unseenMode: {
+            activePassageId: 'p1',
+            answers: {},
+            checks: {}
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            questionStats: parsed.questionStats || {},
+            mistakeBox: parsed.mistakeBox || {},
+            errorMode: {
+              ...def.errorMode,
+              ...(parsed.errorMode || {}),
+              completed: (parsed.errorMode && parsed.errorMode.completed) || {}
+            },
+            unseenMode: {
+              ...def.unseenMode,
+              ...(parsed.unseenMode || {}),
+              answers: (parsed.unseenMode && parsed.unseenMode.answers) || {},
+              checks: (parsed.unseenMode && parsed.unseenMode.checks) || {}
+            }
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage quota or private browsing fallback
+        }
+      }
+
+      let state = loadState();
+
+      // Ephemeral UI state for current question turn
+      let simTurn = {
+        selectedOption: null,
+        reasoning: '',
+        checked: false,
+        wasCorrect: false,
+        markedReasoningWeak: false,
+        graduatedFromBox: false,
+        boxProgressText: ''
+      };
+
+      // Ephemeral UI state for current Find-the-Error exercise
+      let errTurn = {
+        selectedChoice: null,
+        note: '',
+        revealed: false
+      };
+
+      // Ephemeral UI state for Unseen Passage comparisons
+      let unseenRevealed = {};
+
+      // ============================================================
+      // HELPERS
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getQuestionById(id) {
+        return QUESTIONS.find(q => q.id === id) || null;
+      }
+
+      function getMistakeIds() {
+        return Object.keys(state.mistakeBox).filter(id => Boolean(getQuestionById(id)));
+      }
+
+      function getFilteredQuestions(filterId) {
+        if (filterId === 'all') return QUESTIONS;
+        if (filterId === 'mistakes') {
+          const ids = new Set(getMistakeIds());
+          return QUESTIONS.filter(q => ids.has(q.id));
+        }
+        return QUESTIONS.filter(q => q.topic === filterId);
+      }
+
+      function computeCooldown() {
+        // Always returns 2 or 3 questions spacing
+        return 2 + (state.answeredCount % 2);
+      }
+
+      function detectForbiddenWord(text, forbiddenWords) {
+        if (!text || !forbiddenWords || !forbiddenWords.length) return null;
+        const normalized = text.trim();
+        if (!normalized) return null;
+        for (const word of forbiddenWords) {
+          if (normalized.includes(word)) {
+            return word;
+          }
+        }
+        return null;
+      }
+
+      function pickNextQuestion(excludeId) {
+        const pool = getFilteredQuestions(state.activeFilter);
+        if (pool.length === 0) return null;
+
+        // 1. Check Mistake Box items in the active pool whose cooldown <= 0
+        const dueMistakes = pool
+          .filter(q => state.mistakeBox[q.id] && state.mistakeBox[q.id].cooldown <= 0 && q.id !== excludeId)
+          .sort((a, b) => state.mistakeBox[a.id].cooldown - state.mistakeBox[b.id].cooldown);
+
+        if (dueMistakes.length > 0) {
+          return dueMistakes[0];
+        }
+
+        // If we are specifically in "mistakes" filter and all have cooldown > 0, pick lowest cooldown
+        if (state.activeFilter === 'mistakes') {
+          const otherMistakes = pool
+            .filter(q => q.id !== excludeId)
+            .sort((a, b) => (state.mistakeBox[a.id]?.cooldown ?? 0) - (state.mistakeBox[b.id]?.cooldown ?? 0));
+          return otherMistakes[0] || pool[0];
+        }
+
+        // 2. Otherwise prefer unanswered questions in pool
+        const unanswered = pool.filter(q => !state.questionStats[q.id] && q.id !== excludeId);
+        if (unanswered.length > 0) {
+          return unanswered[0];
+        }
+
+        // 3. Otherwise cycle to the next question after current in pool (avoiding immediate repeat)
+        const idx = pool.findIndex(q => q.id === excludeId);
+        if (idx >= 0 && pool.length > 1) {
+          return pool[(idx + 1) % pool.length];
+        }
+        return pool[0];
+      }
+
+      function resetSimTurn() {
+        simTurn = {
+          selectedOption: null,
+          reasoning: '',
+          checked: false,
+          wasCorrect: false,
+          markedReasoningWeak: false,
+          graduatedFromBox: false,
+          boxProgressText: ''
+        };
+      }
+
+      // ============================================================
+      // HEADER & NAVIGATION RENDERING
+      // ============================================================
+      function updateHeaderMetrics() {
+        const streakPill = document.getElementById('streakPill');
+        const mistakesPill = document.getElementById('mistakesPill');
+        const errBadge = document.getElementById('errBadge');
+        const mistakeCount = getMistakeIds().length;
+        const completedErrs = Object.keys(state.errorMode.completed).length;
+
+        streakPill.textContent = `רצף נכון: ${state.streak}`;
+        streakPill.classList.toggle('streak-active', state.streak >= 3);
+
+        mistakesPill.textContent = `קופסת טעויות: ${mistakeCount}`;
+        mistakesPill.classList.toggle('has-mistakes', mistakeCount > 0);
+
+        errBadge.textContent = `${completedErrs}/${ERROR_EXERCISES.length}`;
+      }
+
+      function switchTab(tabId) {
+        state.activeTab = tabId;
+        saveState();
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const isActive = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('.view-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.id === `panel-${tabId}`);
+        });
+
+        if (tabId === 'simulator') renderSimulator();
+        else if (tabId === 'find-error') renderFindError();
+        else if (tabId === 'unseen') renderUnseen();
+        else if (tabId === 'summary') renderSummary();
+      }
+
+      // ============================================================
+      // TAB 1: SIMULATOR RENDER & LOGIC
+      // ============================================================
+      function renderTopicFilters() {
+        const container = document.getElementById('topicFilters');
+        const mistakeCount = getMistakeIds().length;
+        const chips = [
+          { id: 'all', label: `הכול (${QUESTIONS.length})` },
+          ...TOPIC_ORDER.map(tid => ({
+            id: tid,
+            label: `${TOPICS[tid].label} (${QUESTIONS.filter(q => q.topic === tid).length})`
+          })),
+          { id: 'mistakes', label: `רק הטעויות שלי (${mistakeCount})`, isMistakes: true }
+        ];
+
+        container.innerHTML = chips.map(ch => `
+          <button
+            type="button"
+            class="filter-chip ${ch.isMistakes ? 'mistakes-chip' : ''} ${state.activeFilter === ch.id ? 'active' : ''}"
+            data-filter="${ch.id}"
+          >${escapeHtml(ch.label)}</button>
+        `).join('');
+
+        container.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const newFilter = btn.dataset.filter;
+            if (state.activeFilter === newFilter) return;
+            state.activeFilter = newFilter;
+            resetSimTurn();
+            const pool = getFilteredQuestions(newFilter);
+            if (pool.length > 0) {
+              const nextQ = pickNextQuestion(null);
+              state.currentQuestionId = nextQ ? nextQ.id : pool[0].id;
+            }
+            saveState();
+            renderSimulator();
+          });
+        });
+      }
+
+      function renderSimulator() {
+        updateHeaderMetrics();
+        renderTopicFilters();
+
+        const sheet = document.getElementById('simulatorSheet');
+        const pool = getFilteredQuestions(state.activeFilter);
+
+        if (pool.length === 0) {
+          sheet.innerHTML = `
+            <div class="empty-state">
+              <h3>קופסת הטעויות שלך ריקה!</h3>
+              <p>אין כרגע שאלות שממתינות לחזרה. כל שאלה שתטעה בה או שתסמן בה שהנימוק לא היה מדויק תיכנס לכאן אוטומטית ותחזור עד שתיענה נכון פעמיים ברצף.</p>
+              <button type="button" class="btn btn-primary" id="backToAllBtn">חזור לתרגול כל הנושאים</button>
+            </div>
+          `;
+          document.getElementById('backToAllBtn').addEventListener('click', () => {
+            state.activeFilter = 'all';
+            const nextQ = pickNextQuestion(null);
+            if (nextQ) state.currentQuestionId = nextQ.id;
+            resetSimTurn();
+            saveState();
+            renderSimulator();
+          });
+          return;
+        }
+
+        // Ensure currentQuestionId belongs to pool
+        let q = getQuestionById(state.currentQuestionId);
+        if (!q || !pool.some(item => item.id === q.id)) {
+          q = pickNextQuestion(null) || pool[0];
+          state.currentQuestionId = q.id;
+          resetSimTurn();
+          saveState();
+        }
+
+        const qIndexInPool = pool.findIndex(item => item.id === q.id) + 1;
+        const boxEntry = state.mistakeBox[q.id];
+        const topicLabel = TOPICS[q.topic].label;
+
+        let mistakeTagHtml = '';
+        if (boxEntry && !simTurn.graduatedFromBox) {
+          const needed = 2 - boxEntry.streak;
+          mistakeTagHtml = `<span class="mistake-status-tag">בקופסת הטעויות • נדרש${needed === 1 ? 'ת הצלחה 1 נוספת' : 'ות 2 הצלחות ברצף'}</span>`;
+        } else if (simTurn.graduatedFromBox) {
+          mistakeTagHtml = `<span class="mistake-status-tag" style="background:var(--ok-soft);border-color:var(--ok-border);color:var(--ok);">יצאה מקופסת הטעויות!</span>`;
+        }
+
+        const optionsHtml = q.options.map((opt, idx) => {
+          let cls = 'option-btn';
+          if (simTurn.checked) {
+            if (idx === q.correct) cls += ' correct';
+            else if (idx === simTurn.selectedOption) cls += ' wrong';
+          } else if (idx === simTurn.selectedOption) {
+            cls += ' selected';
+          }
+          return `
+            <button type="button" class="${cls}" data-idx="${idx}" ${simTurn.checked ? 'disabled' : ''}>
+              <span class="option-letter">${OPTION_LETTERS[idx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const foundForbidden = detectForbiddenWord(simTurn.reasoning, q.forbiddenWords);
+        const canCheck = !simTurn.checked && simTurn.selectedOption !== null && simTurn.reasoning.trim().length >= 6;
+
+        // Distractors list (all 3 non-correct options)
+        const distractorsHtml = Object.keys(q.distractors).map(idxStr => {
+          const idx = Number(idxStr);
+          return `<li><strong>אפשרות ${OPTION_LETTERS[idx]}:</strong> ${escapeHtml(q.distractors[idx])}</li>`;
+        }).join('');
+
+        const verdictHtml = simTurn.checked ? `
+          <div class="feedback-panel visible" id="simFeedback">
+            <div class="verdict-banner ${simTurn.wasCorrect ? 'is-ok' : 'is-err'}">
+              <span>${simTurn.wasCorrect ? 'תשובה נכונה!' : `טעות — התשובה הנכונה היא אפשרות ${OPTION_LETTERS[q.correct]}`}</span>
+              ${simTurn.boxProgressText ? `<span class="verdict-sub">${escapeHtml(simTurn.boxProgressText)}</span>` : ''}
+            </div>
+
+            <div class="model-box">
+              <div class="model-box-title">נימוק מופת לבחינה (בלי להשתמש במושג עצמו)</div>
+              <p>${escapeHtml(q.modelAnswer)}</p>
+            </div>
+
+            <div class="distractors-box">
+              <div class="distractors-title">למה 3 המסיחים האחרים לא נכונים?</div>
+              <ul class="distractor-list">${distractorsHtml}</ul>
+            </div>
+
+            <div class="actions-row">
+              <div>
+                ${simTurn.wasCorrect && !simTurn.markedReasoningWeak ? `
+                  <button type="button" class="btn btn-warn-outline" id="markWeakBtn">הנימוק שלי לא היה מדויק — הכנס לקופסת הטעויות</button>
+                ` : ''}
+                ${simTurn.markedReasoningWeak ? `
+                  <span style="font-size:0.86rem;font-weight:700;color:var(--warn);">נשמר בקופסת הטעויות — השאלה תחזור בעוד 2–3 שאלות.</span>
+                ` : ''}
+              </div>
+              <button type="button" class="btn btn-primary" id="nextQuestionBtn">לשאלה הבאה</button>
+            </div>
+          </div>
+        ` : '';
+
+        sheet.innerHTML = `
+          <div class="sheet-meta">
+            <div class="meta-tags">
+              <span class="topic-tag">${escapeHtml(topicLabel)}</span>
+              ${mistakeTagHtml}
+            </div>
+            <span class="question-counter">שאלה ${qIndexInPool} מתוך ${pool.length}</span>
+          </div>
+
+          <h2 class="question-stem">${escapeHtml(q.q)}</h2>
+
+          <div class="options-list" role="radiogroup" aria-label="אפשרויות תשובה">
+            ${optionsHtml}
+          </div>
+
+          <div class="reasoning-block">
+            <label class="field-label" for="reasoningInput">
+              <span>נימוק חובה (לפני בדיקה)</span>
+              <span class="field-hint">הסבר במילים שלך במונחי אזרחות, בלי להשתמש במושג עצמו</span>
+            </label>
+            <textarea
+              id="reasoningInput"
+              class="text-input"
+              placeholder="כתוב כאן נימוק קצר לבחירה שלך (לפחות 6 תווים)..."
+              ${simTurn.checked ? 'disabled' : ''}
+            >${escapeHtml(simTurn.reasoning)}</textarea>
+            <div class="forbidden-warning ${foundForbidden ? 'visible' : ''}" id="forbiddenWarning" role="alert">
+              ${foundForbidden ? `שים לב: כתבת את מילת המושג ("${escapeHtml(foundForbidden)}") בתוך הנימוק. בכללי הבחינה אסור להשתמש במושג עצמו בהגדרה — נסח באמצעות מונחי אזרחות אחרים.` : ''}
+            </div>
+          </div>
+
+          ${!simTurn.checked ? `
+            <div class="actions-row">
+              <span style="font-size:0.83rem;color:var(--ink-muted);">בחר תשובה וכתוב נימוק כדי להפעיל בדיקה</span>
+              <button type="button" class="btn btn-primary" id="checkAnswerBtn" ${canCheck ? '' : 'disabled'}>בדוק תשובה</button>
+            </div>
+          ` : ''}
+
+          ${verdictHtml}
+        `;
+
+        // Attach listeners
+        if (!simTurn.checked) {
+          sheet.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              simTurn.selectedOption = Number(btn.dataset.idx);
+              sheet.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.toggle('selected', Number(b.dataset.idx) === simTurn.selectedOption);
+              });
+              updateCheckButtonState(q);
+            });
+          });
+
+          const textarea = document.getElementById('reasoningInput');
+          textarea.addEventListener('input', () => {
+            simTurn.reasoning = textarea.value;
+            const warnEl = document.getElementById('forbiddenWarning');
+            const hit = detectForbiddenWord(simTurn.reasoning, q.forbiddenWords);
+            if (hit) {
+              warnEl.textContent = `שים לב: כתבת את מילת המושג ("${hit}") בתוך הנימוק. בכללי הבחינה אסור להשתמש במושג עצמו בהגדרה — נסח באמצעות מונחי אזרחות אחרים.`;
+              warnEl.classList.add('visible');
+            } else {
+              warnEl.classList.remove('visible');
+            }
+            updateCheckButtonState(q);
+          });
+
+          document.getElementById('checkAnswerBtn').addEventListener('click', () => handleCheckAnswer(q));
+        } else {
+          const markWeakBtn = document.getElementById('markWeakBtn');
+          if (markWeakBtn) {
+            markWeakBtn.addEventListener('click', () => handleMarkReasoningWeak(q));
+          }
+          document.getElementById('nextQuestionBtn').addEventListener('click', () => handleNextQuestion(q.id));
+        }
+      }
+
+      function updateCheckButtonState(q) {
+        const btn = document.getElementById('checkAnswerBtn');
+        if (!btn) return;
+        const ok = simTurn.selectedOption !== null && simTurn.reasoning.trim().length >= 6;
+        btn.disabled = !ok;
+      }
+
+      function handleCheckAnswer(q) {
+        if (simTurn.selectedOption === null || simTurn.reasoning.trim().length < 6) return;
+
+        const isCorrect = simTurn.selectedOption === q.correct;
+        simTurn.checked = true;
+        simTurn.wasCorrect = isCorrect;
+        state.answeredCount += 1;
+
+        // Update per-question stats
+        const prev = state.questionStats[q.id] || { attempts: 0, correct: 0, lastCorrect: false };
+        state.questionStats[q.id] = {
+          attempts: prev.attempts + 1,
+          correct: prev.correct + (isCorrect ? 1 : 0),
+          lastCorrect: isCorrect
+        };
+
+        // Update streak & Mistake Box
+        if (isCorrect) {
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+          if (state.mistakeBox[q.id]) {
+            const newStreak = state.mistakeBox[q.id].streak + 1;
+            if (newStreak >= 2) {
+              delete state.mistakeBox[q.id];
+              simTurn.graduatedFromBox = true;
+              simTurn.boxProgressText = '2 הצלחות ברצף — יצאה מקופסת הטעויות!';
+            } else {
+              const cd = computeCooldown();
+              state.mistakeBox[q.id] = { streak: newStreak, cooldown: cd };
+              simTurn.boxProgressText = `הצלחה 1 מתוך 2 ברצף — תחזור בעוד ${cd} שאלות`;
+            }
+          }
+        } else {
+          state.streak = 0;
+          const cd = computeCooldown();
+          state.mistakeBox[q.id] = { streak: 0, cooldown: cd };
+          simTurn.boxProgressText = `נכנסה לקופסת הטעויות — תחזור בעוד ${cd} שאלות`;
+        }
+
+        saveState();
+        renderSimulator();
+      }
+
+      function handleMarkReasoningWeak(q) {
+        simTurn.markedReasoningWeak = true;
+        simTurn.graduatedFromBox = false;
+        const cd = computeCooldown();
+        state.mistakeBox[q.id] = { streak: 0, cooldown: cd };
+        state.streak = 0;
+        if (state.questionStats[q.id]) {
+          state.questionStats[q.id].lastCorrect = false;
+        }
+        simTurn.boxProgressText = `סומנה לשיפור נימוק — תחזור בעוד ${cd} שאלות`;
+        saveState();
+        renderSimulator();
+      }
+
+      function handleNextQuestion(currentId) {
+        // Decrement cooldown for all mistake box entries OTHER than the one just answered if it was just set
+        // Actually, advancing 1 question step means every pending mistake gets 1 step closer (including the one just answered? No: if cooldown=2, after answering Q1 and moving to Q2 (step 1), then moving to Q3 (step 2), it surfaces at Q4 — i.e., 2 questions between!).
+        // Let's make cooldown exact:
+        // When Q_A fails -> cooldown = 2 (meaning 2 other questions in between).
+        // Moving from Q_A -> Q_B: Q_A is NOT decremented yet (0 questions between).
+        // Moving from Q_B -> Q_C: Q_A decrements to 1 (1 question done).
+        // Moving from Q_C -> next: Q_A decrements to 0 (2 questions done) -> Q_A surfaces!
+        Object.keys(state.mistakeBox).forEach(id => {
+          if (id !== currentId && state.mistakeBox[id].cooldown > 0) {
+            state.mistakeBox[id].cooldown -= 1;
+          }
+        });
+
+        const nextQ = pickNextQuestion(currentId);
+        resetSimTurn();
+        if (nextQ) {
+          state.currentQuestionId = nextQ.id;
+        }
+        saveState();
+        renderSimulator();
+      }
+
+      // ============================================================
+      // TAB 2: FIND THE ERROR RENDER & LOGIC
+      // ============================================================
+      function renderFindError() {
+        updateHeaderMetrics();
+        const dotsEl = document.getElementById('errorExerciseDots');
+        const counterEl = document.getElementById('errorExerciseCounter');
+        const sheet = document.getElementById('findErrorSheet');
+
+        const idx = Math.min(Math.max(0, state.errorMode.currentIndex), ERROR_EXERCISES.length - 1);
+        state.errorMode.currentIndex = idx;
+        const ex = ERROR_EXERCISES[idx];
+
+        dotsEl.innerHTML = ERROR_EXERCISES.map((item, i) => {
+          const isDone = Boolean(state.errorMode.completed[item.id]);
+          return `
+            <button type="button" class="ex-dot ${i === idx ? 'active' : ''} ${isDone ? 'done' : ''}" data-i="${i}" aria-label="תרגיל ${i + 1}">
+              ${i + 1}
+            </button>
+          `;
+        }).join('');
+
+        dotsEl.querySelectorAll('.ex-dot').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.errorMode.currentIndex = Number(btn.dataset.i);
+            errTurn = { selectedChoice: null, note: '', revealed: false };
+            saveState();
+            renderFindError();
+          });
+        });
+
+        counterEl.textContent = `תרגיל ${idx + 1} מתוך ${ERROR_EXERCISES.length}`;
+
+        const choicesHtml = ex.choices.map((ch, i) => {
+          let cls = 'option-btn';
+          if (errTurn.revealed) {
+            if (i === ex.correctChoice) cls += ' correct';
+            else if (i === errTurn.selectedChoice) cls += ' wrong';
+          } else if (i === errTurn.selectedChoice) {
+            cls += ' selected';
+          }
+          return `
+            <button type="button" class="${cls}" data-c="${i}" ${errTurn.revealed ? 'disabled' : ''}>
+              <span class="option-letter">${OPTION_LETTERS[i]}</span>
+              <span>${escapeHtml(ch)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const canReveal = errTurn.selectedChoice !== null || errTurn.note.trim().length >= 4;
+
+        sheet.innerHTML = `
+          <div class="sheet-meta">
+            <span class="topic-tag">${escapeHtml(TOPICS[ex.topic].label)}</span>
+            <span class="question-counter">${state.errorMode.completed[ex.id] ? 'הושלם' : 'טרם הושלם'}</span>
+          </div>
+
+          <h2 class="question-stem">${escapeHtml(ex.question)}</h2>
+
+          <div class="flawed-quote">
+            <div class="flawed-quote-label">תשובה ונימוק של תלמיד (מכילים טעות נפוצה)</div>
+            <div class="flawed-answer-line">תשובה שניתנה: ${escapeHtml(ex.givenAnswer)}</div>
+            <p class="flawed-reason-text">«${escapeHtml(ex.flawedReasoning)}»</p>
+          </div>
+
+          <div class="field-label"><span>איפה הטעות בנימוק? בחר אבחנה או כתוב במילים שלך:</span></div>
+          <div class="options-list" style="margin-bottom:14px;">
+            ${choicesHtml}
+          </div>
+
+          <div class="reasoning-block">
+            <textarea id="errNoteInput" class="text-input" style="min-height:62px;" placeholder="אופציונלי: כתוב במילים שלך מהי הטעות ואיך לתקן..." ${errTurn.revealed ? 'disabled' : ''}>${escapeHtml(errTurn.note)}</textarea>
+          </div>
+
+          ${!errTurn.revealed ? `
+            <div class="actions-row">
+              <span style="font-size:0.83rem;color:var(--ink-muted);">בחר אבחנה או כתוב הסבר קצר לחשיפת התיקון</span>
+              <button type="button" class="btn btn-primary" id="revealErrBtn" ${canReveal ? '' : 'disabled'}>חשוף תיקון והסבר</button>
+            </div>
+          ` : `
+            <div class="feedback-panel visible">
+              <div class="verdict-banner ${errTurn.selectedChoice === ex.correctChoice ? 'is-ok' : 'is-err'}">
+                <span>${errTurn.selectedChoice === ex.correctChoice ? 'זיהית את הטעות במדויק!' : 'הנה זיהוי הטעות והתיקון המדויק:'}</span>
+              </div>
+              <div class="model-box">
+                <div class="model-box-title">הסבר הטעות</div>
+                <p>${escapeHtml(ex.explanation)}</p>
+              </div>
+              <div class="model-box" style="border-right-color:var(--ok);">
+                <div class="model-box-title" style="color:var(--ok);">נימוק מתוקן לבחינה</div>
+                <p>${escapeHtml(ex.correctedReasoning)}</p>
+              </div>
+              <div class="actions-row">
+                <button type="button" class="btn btn-secondary" id="prevErrBtn" ${idx === 0 ? 'disabled' : ''}>לתרגיל הקודם</button>
+                <button type="button" class="btn btn-primary" id="nextErrBtn">${idx < ERROR_EXERCISES.length - 1 ? 'לתרגיל הבא' : 'חזור לתרגיל 1'}</button>
+              </div>
+            </div>
+          `}
+        `;
+
+        if (!errTurn.revealed) {
+          sheet.querySelectorAll('.option-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              errTurn.selectedChoice = Number(btn.dataset.c);
+              sheet.querySelectorAll('.option-btn').forEach(b => {
+                b.classList.toggle('selected', Number(b.dataset.c) === errTurn.selectedChoice);
+              });
+              document.getElementById('revealErrBtn').disabled = false;
+            });
+          });
+          const noteInput = document.getElementById('errNoteInput');
+          noteInput.addEventListener('input', () => {
+            errTurn.note = noteInput.value;
+            const ok = errTurn.selectedChoice !== null || errTurn.note.trim().length >= 4;
+            document.getElementById('revealErrBtn').disabled = !ok;
+          });
+          document.getElementById('revealErrBtn').addEventListener('click', () => {
+            errTurn.revealed = true;
+            state.errorMode.completed[ex.id] = true;
+            saveState();
+            renderFindError();
+          });
+        } else {
+          document.getElementById('prevErrBtn').addEventListener('click', () => {
+            if (idx > 0) {
+              state.errorMode.currentIndex = idx - 1;
+              errTurn = { selectedChoice: null, note: '', revealed: false };
+              saveState();
+              renderFindError();
+            }
+          });
+          document.getElementById('nextErrBtn').addEventListener('click', () => {
+            state.errorMode.currentIndex = (idx + 1) % ERROR_EXERCISES.length;
+            errTurn = { selectedChoice: null, note: '', revealed: false };
+            saveState();
+            renderFindError();
+          });
+        }
+      }
+
+      // ============================================================
+      // TAB 3: UNSEEN PASSAGE (PART A)
+      // ============================================================
+      function renderUnseen() {
+        updateHeaderMetrics();
+        const switcher = document.getElementById('passageSwitcher');
+        const sheet = document.getElementById('unseenSheet');
+
+        const activePassage = PASSAGES.find(p => p.id === state.unseenMode.activePassageId) || PASSAGES[0];
+
+        switcher.innerHTML = PASSAGES.map(p => `
+          <button type="button" class="filter-chip ${p.id === activePassage.id ? 'active' : ''}" data-pid="${p.id}">
+            ${escapeHtml(p.title)}
+          </button>
+        `).join('');
+
+        switcher.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.unseenMode.activePassageId = btn.dataset.pid;
+            saveState();
+            renderUnseen();
+          });
+        });
+
+        const questionsHtml = activePassage.questions.map(uq => {
+          const savedAns = state.unseenMode.answers[uq.id] || '';
+          const isRev = Boolean(unseenRevealed[uq.id]);
+          const checks = state.unseenMode.checks[uq.id] || uq.checklist.map(() => false);
+          const checkedCount = checks.filter(Boolean).length;
+
+          const checklistItemsHtml = uq.checklist.map((pt, i) => `
+            <label class="check-item ${checks[i] ? 'checked' : ''}">
+              <input type="checkbox" data-uq="${uq.id}" data-ci="${i}" ${checks[i] ? 'checked' : ''} />
+              <span>${escapeHtml(pt)}</span>
+            </label>
+          `).join('');
+
+          return `
+            <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--border);">
+              <h3 class="question-stem" style="font-size:1.05rem;margin-bottom:10px;">${escapeHtml(uq.prompt)}</h3>
+              <textarea
+                class="text-input unseen-textarea"
+                data-uq="${uq.id}"
+                style="min-height:115px;margin-bottom:12px;"
+                placeholder="כתוב כאן תשובה מלאה ומנומקת בסגנון הבחינה..."
+              >${escapeHtml(savedAns)}</textarea>
+
+              <div class="actions-row" style="margin-bottom:12px;">
+                <span style="font-size:0.83rem;color:var(--ink-muted);">התשובה נשמרת אוטומטית בדפדפן</span>
+                <button type="button" class="btn ${isRev ? 'btn-secondary' : 'btn-primary'} toggle-compare-btn" data-uq="${uq.id}">
+                  ${isRev ? 'הסתר תשובת מורה' : 'השווה לתשובת מורה'}
+                </button>
+              </div>
+
+              ${isRev ? `
+                <div class="feedback-panel visible" style="margin-top:12px;padding-top:14px;">
+                  <div class="checklist-box">
+                    <div class="checklist-header">
+                      <span class="checklist-title">צ'ק-ליסט לבדיקה עצמית — סמן מה כללת בתשובתך:</span>
+                      <span class="checklist-score" id="score-${uq.id}">${checkedCount} מתוך ${uq.checklist.length} נקודות</span>
+                    </div>
+                    ${checklistItemsHtml}
+                  </div>
+                  <div class="model-box" style="border-right-color:var(--ok);">
+                    <div class="model-box-title" style="color:var(--ok);">תשובת מורה לדוגמה</div>
+                    <p>${escapeHtml(uq.modelAnswer)}</p>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        sheet.innerHTML = `
+          <div class="sheet-meta">
+            <span class="topic-tag">${escapeHtml(activePassage.badge)}</span>
+            <span class="question-counter">חלק א' • קטע לא מוכר (50 נק')</span>
+          </div>
+
+          <article class="passage-card">
+            <h3>${escapeHtml(activePassage.title)}</h3>
+            ${activePassage.paragraphs.map(par => `<p>${escapeHtml(par)}</p>`).join('')}
+          </article>
+
+          ${questionsHtml}
+        `;
+
+        sheet.querySelectorAll('.unseen-textarea').forEach(ta => {
+          ta.addEventListener('input', () => {
+            state.unseenMode.answers[ta.dataset.uq] = ta.value;
+            saveState();
+          });
+        });
+
+        sheet.querySelectorAll('.toggle-compare-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.uq;
+            unseenRevealed[id] = !unseenRevealed[id];
+            renderUnseen();
+          });
+        });
+
+        sheet.querySelectorAll('input[type="checkbox"][data-uq]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const uqId = cb.dataset.uq;
+            const ci = Number(cb.dataset.ci);
+            const uqObj = activePassage.questions.find(x => x.id === uqId);
+            if (!state.unseenMode.checks[uqId]) {
+              state.unseenMode.checks[uqId] = uqObj.checklist.map(() => false);
+            }
+            state.unseenMode.checks[uqId][ci] = cb.checked;
+            saveState();
+
+            cb.closest('.check-item').classList.toggle('checked', cb.checked);
+            const count = state.unseenMode.checks[uqId].filter(Boolean).length;
+            const scoreEl = document.getElementById(`score-${uqId}`);
+            if (scoreEl) scoreEl.textContent = `${count} מתוך ${uqObj.checklist.length} נקודות`;
+          });
+        });
+      }
+
+      // ============================================================
+      // TAB 4: SUMMARY & TRACKING DASHBOARD
+      // ============================================================
+      let confirmResetPending = false;
+
+      function renderSummary() {
+        updateHeaderMetrics();
+        const root = document.getElementById('summaryRoot');
+
+        const mistakeIds = getMistakeIds();
+        const answeredUnique = Object.keys(state.questionStats).length;
+        const masteredUnique = QUESTIONS.filter(q => {
+          const st = state.questionStats[q.id];
+          return st && st.lastCorrect && !state.mistakeBox[q.id];
+        }).length;
+
+        const topicRowsHtml = TOPIC_ORDER.map(tid => {
+          const tQuestions = QUESTIONS.filter(q => q.topic === tid);
+          const total = tQuestions.length;
+          const mastered = tQuestions.filter(q => {
+            const st = state.questionStats[q.id];
+            return st && st.lastCorrect && !state.mistakeBox[q.id];
+          }).length;
+          const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+          return `
+            <div>
+              <div class="topic-row-head">
+                <span class="topic-row-name">${escapeHtml(TOPICS[tid].label)}</span>
+                <span class="topic-row-pct">${pct}% שליטה (${mastered}/${total} שאלות)</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill ${pct >= 80 ? 'high' : ''}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const mistakeItemsHtml = mistakeIds.length > 0
+          ? `<ul class="mistake-mini-list">
+              ${mistakeIds.map(id => {
+                const q = getQuestionById(id);
+                const info = state.mistakeBox[id];
+                return `
+                  <li class="mistake-mini-item">
+                    <span><strong>${escapeHtml(TOPICS[q.topic].label)}:</strong> ${escapeHtml(q.concept)}</span>
+                    <span class="mistake-status-tag">${info.streak}/2 הצלחות ברצף</span>
+                  </li>
+                `;
+              }).join('')}
+            </ul>`
+          : `<p style="margin:0;font-size:0.9rem;color:var(--ink-muted);">אין כרגע שאלות בקופסת הטעויות — כל הכבוד!</p>`;
+
+        const completedErrCount = Object.keys(state.errorMode.completed).length;
+
+        root.innerHTML = `
+          <div class="summary-grid">
+            <div class="stat-box">
+              <div class="stat-label">רצף תשובות נכונות</div>
+              <div class="stat-value">${state.streak}</div>
+              <div class="stat-sub">שיא אישי: ${state.bestStreak}</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">שאלות בקופסת הטעויות</div>
+              <div class="stat-value" style="color:${mistakeIds.length > 0 ? 'var(--warn)' : 'var(--ok)'};">${mistakeIds.length}</div>
+              <div class="stat-sub">יוצאות רק אחרי 2 הצלחות ברצף</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">התקדמות כללית</div>
+              <div class="stat-value">${Math.round((masteredUnique / QUESTIONS.length) * 100)}%</div>
+              <div class="stat-sub">${answeredUnique}/${QUESTIONS.length} שאלות תורגלו • ${completedErrCount}/${ERROR_EXERCISES.length} תרגילי טעויות</div>
+            </div>
+          </div>
+
+          <div class="sheet">
+            <h2 class="question-stem" style="margin-bottom:16px;">שליטה לפי 5 נושאי הבחינה</h2>
+            <div class="topic-progress-list">
+              ${topicRowsHtml}
+            </div>
+
+            <div class="mistake-list-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <h4 style="margin:0;">שאלות הממתינות בקופסת הטעויות (${mistakeIds.length})</h4>
+                ${mistakeIds.length > 0 ? `<button type="button" class="btn btn-warn-outline" style="padding:6px 12px;font-size:0.84rem;" id="jumpMistakesBtn">תרגל את הטעויות שלי עכשיו</button>` : ''}
+              </div>
+              ${mistakeItemsHtml}
+            </div>
+
+            <div class="reset-zone">
+              <span style="font-size:0.86rem;color:var(--ink-muted);">כל הנתונים נשמרים מקומית בדפדפן (localStorage).</span>
+              <div>
+                ${!confirmResetPending ? `
+                  <button type="button" class="btn btn-danger-outline" id="resetInitBtn">אפס התקדמות</button>
+                ` : `
+                  <span style="font-size:0.86rem;font-weight:700;color:var(--err);margin-left:8px;">לאפס את כל הסטטיסטיקות והטעויות?</span>
+                  <button type="button" class="btn btn-danger-outline" id="resetConfirmBtn">כן, אפס הכול</button>
+                  <button type="button" class="btn btn-secondary" id="resetCancelBtn">ביטול</button>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const jumpBtn = document.getElementById('jumpMistakesBtn');
+        if (jumpBtn) {
+          jumpBtn.addEventListener('click', () => {
+            state.activeFilter = 'mistakes';
+            resetSimTurn();
+            const nextQ = pickNextQuestion(null);
+            if (nextQ) state.currentQuestionId = nextQ.id;
+            saveState();
+            switchTab('simulator');
+          });
+        }
+
+        const initBtn = document.getElementById('resetInitBtn');
+        if (initBtn) {
+          initBtn.addEventListener('click', () => {
+            confirmResetPending = true;
+            renderSummary();
+          });
+        }
+
+        const confirmBtn = document.getElementById('resetConfirmBtn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', () => {
+            confirmResetPending = false;
+            state = createDefaultState();
+            resetSimTurn();
+            errTurn = { selectedChoice: null, note: '', revealed: false };
+            unseenRevealed = {};
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+            saveState();
+            renderSummary();
+          });
+        }
+
+        const cancelBtn = document.getElementById('resetCancelBtn');
+        if (cancelBtn) {
+          cancelBtn.addEventListener('click', () => {
+            confirmResetPending = false;
+            renderSummary();
+          });
+        }
+      }
+
+      // ============================================================
+      // BOOTSTRAP
+      // ============================================================
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('rulesToggleBtn').addEventListener('click', function () {
+        const drawer = document.getElementById('rulesDrawer');
+        const isOpen = drawer.classList.toggle('open');
+        this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      document.getElementById('mistakesPill').addEventListener('click', () => {
+        state.activeFilter = 'mistakes';
+        resetSimTurn();
+        const nextQ = pickNextQuestion(null);
+        if (nextQ) state.currentQuestionId = nextQ.id;
+        saveState();
+        switchTab('simulator');
+      });
+
+      // Initial render
+      switchTab(state.activeTab || 'simulator');
+    })();
+  </script>
+</body>
+</html>
