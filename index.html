@@ -1330,6 +1330,148 @@
       opacity: 0.6;
       cursor: wait;
     }
+
+    /* Detailed Question Breakdown in Summary */
+    .breakdown-box {
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+
+    .breakdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .breakdown-head h4 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .breakdown-filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .breakdown-filters .filter-chip {
+      padding: 4px 10px;
+      font-size: 0.8rem;
+    }
+
+    .breakdown-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .breakdown-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .breakdown-main {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+
+    .breakdown-topic {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-civic);
+      background: var(--accent-civic-soft);
+      padding: 1px 7px;
+      border-radius: 5px;
+      display: inline-block;
+      margin-bottom: 3px;
+    }
+
+    .breakdown-text {
+      color: var(--ink-primary);
+      font-weight: 600;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .breakdown-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .count-pill.ok {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+
+    .count-pill.err {
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+    }
+
+    .count-pill.muted {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .jump-q-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-primary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .jump-q-btn:hover {
+      background: var(--accent-civic-soft);
+      border-color: var(--accent-civic);
+      color: var(--accent-civic);
+    }
   </style>
 </head>
 <body>
@@ -2532,14 +2674,15 @@
           answeredCount: 0,
           streak: 0,
           bestStreak: 0,
-          // Per-question stats: { attempts, correct, lastCorrect }
+          // Per-question stats: { attempts, correct, correctCount, wrongCount, lastCorrect }
           questionStats: {},
           // Mistake box: { [qId]: { streak: 0|1, cooldown: number } }
           mistakeBox: {},
-          // Find-the-error state: { currentIndex, completed: { [errId]: true } }
+          // Find-the-error state: { currentIndex, completed: { [errId]: true }, stats: { [errId]: { correctCount, wrongCount } } }
           errorMode: {
             currentIndex: 0,
-            completed: {}
+            completed: {},
+            stats: {}
           },
           // Unseen passage state: { activePassageId, answers: { [qId]: string }, checks: { [qId]: boolean[] } }
           unseenMode: {
@@ -2564,7 +2707,8 @@
             errorMode: {
               ...def.errorMode,
               ...(parsed.errorMode || {}),
-              completed: (parsed.errorMode && parsed.errorMode.completed) || {}
+              completed: (parsed.errorMode && parsed.errorMode.completed) || {},
+              stats: (parsed.errorMode && parsed.errorMode.stats) || {}
             },
             unseenMode: {
               ...def.unseenMode,
@@ -3150,11 +3294,17 @@
         simTurn.wasCorrect = isCorrect;
         state.answeredCount += 1;
 
-        // Update per-question stats
-        const prev = state.questionStats[q.id] || { attempts: 0, correct: 0, lastCorrect: false };
+        // Update per-question stats (including explicit correctCount / wrongCount)
+        const prevRaw = state.questionStats[q.id] || {};
+        const prevCorrect = typeof prevRaw.correctCount === 'number' ? prevRaw.correctCount : (prevRaw.correct || 0);
+        const prevWrong = typeof prevRaw.wrongCount === 'number' ? prevRaw.wrongCount : Math.max(0, (prevRaw.attempts || 0) - (prevRaw.correct || 0));
+        const newCorrect = prevCorrect + (isCorrect ? 1 : 0);
+        const newWrong = prevWrong + (isCorrect ? 0 : 1);
         state.questionStats[q.id] = {
-          attempts: prev.attempts + 1,
-          correct: prev.correct + (isCorrect ? 1 : 0),
+          attempts: newCorrect + newWrong,
+          correct: newCorrect,
+          correctCount: newCorrect,
+          wrongCount: newWrong,
           lastCorrect: isCorrect
         };
 
@@ -3343,6 +3493,17 @@
           document.getElementById('revealErrBtn').addEventListener('click', () => {
             errTurn.revealed = true;
             state.errorMode.completed[ex.id] = true;
+            if (!state.errorMode.stats || typeof state.errorMode.stats !== 'object') {
+              state.errorMode.stats = {};
+            }
+            if (errTurn.selectedChoice !== null) {
+              const prevErr = state.errorMode.stats[ex.id] || { correctCount: 0, wrongCount: 0 };
+              const isErrRight = errTurn.selectedChoice === ex.correctChoice;
+              state.errorMode.stats[ex.id] = {
+                correctCount: (prevErr.correctCount || 0) + (isErrRight ? 1 : 0),
+                wrongCount: (prevErr.wrongCount || 0) + (isErrRight ? 0 : 1)
+              };
+            }
             saveState();
             renderFindError();
           });
@@ -3489,13 +3650,24 @@
       // TAB 4: SUMMARY & TRACKING DASHBOARD
       // ============================================================
       let confirmResetPending = false;
+      let summaryBreakdownFilter = 'correct';
+
+      function getNormalizedQuestionStat(qId) {
+        const st = state.questionStats[qId];
+        if (!st) return { correctCount: 0, wrongCount: 0, attempts: 0 };
+        const correctCount = typeof st.correctCount === 'number' ? st.correctCount : (st.correct || 0);
+        const wrongCount = typeof st.wrongCount === 'number'
+          ? st.wrongCount
+          : Math.max(0, (st.attempts || 0) - (st.correct || 0));
+        return { correctCount, wrongCount, attempts: correctCount + wrongCount };
+      }
 
       function renderSummary() {
         updateHeaderMetrics();
         const root = document.getElementById('summaryRoot');
 
         const mistakeIds = getMistakeIds();
-        const answeredUnique = Object.keys(state.questionStats).length;
+        const answeredUnique = QUESTIONS.filter(q => getNormalizedQuestionStat(q.id).attempts > 0).length;
         const masteredUnique = QUESTIONS.filter(q => {
           const st = state.questionStats[q.id];
           return st && st.lastCorrect && !state.mistakeBox[q.id];
@@ -3538,7 +3710,60 @@
             </ul>`
           : `<p style="margin:0;font-size:0.9rem;color:var(--ink-muted);">אין כרגע שאלות בקופסת הטעויות — כל הכבוד!</p>`;
 
+        // Detailed question breakdown counts & filtered list
+        const allWithStats = QUESTIONS.map(q => ({ q, st: getNormalizedQuestionStat(q.id) }));
+        const countCorrect = allWithStats.filter(x => x.st.correctCount > 0).length;
+        const countWrong = allWithStats.filter(x => x.st.wrongCount > 0).length;
+        const countUnanswered = allWithStats.filter(x => x.st.attempts === 0).length;
+
+        const filteredBreakdown = allWithStats.filter(({ st }) => {
+          if (summaryBreakdownFilter === 'correct') return st.correctCount > 0;
+          if (summaryBreakdownFilter === 'wrong') return st.wrongCount > 0;
+          if (summaryBreakdownFilter === 'unanswered') return st.attempts === 0;
+          return true;
+        });
+
+        const breakdownChips = [
+          { id: 'all', label: `הכול (${QUESTIONS.length})` },
+          { id: 'correct', label: `צדקתי (${countCorrect})` },
+          { id: 'wrong', label: `טעיתי (${countWrong})` },
+          { id: 'unanswered', label: `לא נענו עדיין (${countUnanswered})` }
+        ];
+
+        const breakdownRowsHtml = filteredBreakdown.length > 0
+          ? `<ul class="breakdown-list">
+              ${filteredBreakdown.map(({ q, st }) => {
+                const pills = [];
+                if (st.correctCount > 0) {
+                  pills.push(`<span class="count-pill ok">צדקתי ${st.correctCount}</span>`);
+                }
+                if (st.wrongCount > 0) {
+                  pills.push(`<span class="count-pill err">טעיתי ${st.wrongCount}</span>`);
+                }
+                if (st.attempts === 0) {
+                  pills.push(`<span class="count-pill muted">לא נענתה</span>`);
+                }
+                const shortText = q.q.length > 86 ? q.q.slice(0, 85) + '…' : q.q;
+                return `
+                  <li class="breakdown-item">
+                    <div class="breakdown-main">
+                      <span class="breakdown-topic">${escapeHtml(TOPICS[q.topic].label)}</span>
+                      <div class="breakdown-text">${escapeHtml(shortText)}</div>
+                    </div>
+                    <div class="breakdown-actions">
+                      ${pills.join('')}
+                      <button type="button" class="jump-q-btn" data-jump-q="${q.id}">${st.attempts > 0 ? 'תרגל שוב' : 'פתח שאלה'}</button>
+                    </div>
+                  </li>
+                `;
+              }).join('')}
+            </ul>`
+          : `<p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">אין שאלות בסינון הנוכחי.</p>`;
+
         const completedErrCount = Object.keys(state.errorMode.completed).length;
+        const errStatsObj = (state.errorMode && state.errorMode.stats) || {};
+        const errRightTotal = Object.values(errStatsObj).reduce((s, x) => s + (x.correctCount || 0), 0);
+        const errWrongTotal = Object.values(errStatsObj).reduce((s, x) => s + (x.wrongCount || 0), 0);
 
         root.innerHTML = `
           <div class="summary-grid">
@@ -3573,6 +3798,23 @@
               ${mistakeItemsHtml}
             </div>
 
+            <div class="breakdown-box">
+              <div class="breakdown-head">
+                <h4>פירוט שאלות שצדקתי בהן</h4>
+                ${(errRightTotal + errWrongTotal) > 0
+                  ? `<span style="font-size:0.8rem;color:var(--ink-muted);">מצא את הטעות: ${errRightTotal} הצלחות / ${errWrongTotal} טעויות</span>`
+                  : ''}
+              </div>
+              <div class="breakdown-filters" role="group" aria-label="סינון פירוט שאלות">
+                ${breakdownChips.map(ch => `
+                  <button type="button" class="filter-chip ${summaryBreakdownFilter === ch.id ? 'active' : ''}" data-bd-filter="${ch.id}">
+                    ${escapeHtml(ch.label)}
+                  </button>
+                `).join('')}
+              </div>
+              ${breakdownRowsHtml}
+            </div>
+
             <div class="reset-zone">
               <span style="font-size:0.86rem;color:var(--ink-muted);">כל הנתונים נשמרים מקומית בדפדפן (localStorage).</span>
               <div>
@@ -3587,6 +3829,24 @@
             </div>
           </div>
         `;
+
+        root.querySelectorAll('[data-bd-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            summaryBreakdownFilter = btn.dataset.bdFilter;
+            renderSummary();
+          });
+        });
+
+        root.querySelectorAll('[data-jump-q]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.dataset.jumpQ;
+            state.activeFilter = 'all';
+            state.currentQuestionId = targetId;
+            resetSimTurn();
+            saveState();
+            switchTab('simulator');
+          });
+        });
 
         const jumpBtn = document.getElementById('jumpMistakesBtn');
         if (jumpBtn) {
@@ -3713,7 +3973,8 @@
           errorMode: {
             ...def.errorMode,
             ...(rawObj.errorMode || {}),
-            completed: (rawObj.errorMode && rawObj.errorMode.completed) || {}
+            completed: (rawObj.errorMode && rawObj.errorMode.completed) || {},
+            stats: (rawObj.errorMode && rawObj.errorMode.stats) || {}
           },
           unseenMode: {
             ...def.unseenMode,
